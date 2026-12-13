@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>레인지 트레이너</title>
-  <link rel="stylesheet" href="style.css?v=d2fd975b01f6">
+  <link rel="stylesheet" href="style.css?v=859bb69981c4">
 </head>
 <body>
 
@@ -110,7 +110,10 @@
 
 <main id="draw-play" aria-labelledby="draw-prompt">
   <section class="draw-context">
-    <div class="draw-kicker" id="draw-mode"></div>
+    <div class="draw-hint-row">
+      <div class="draw-kicker" id="draw-mode"></div>
+      <button type="button" class="small accent" id="draw-toggle-targets" aria-expanded="false" aria-controls="draw-seats">정답 콤보 보기</button>
+    </div>
     <h2 id="draw-prompt"><span id="draw-hero"></span> <span id="draw-bb"></span></h2>
     <p id="draw-instruction"></p>
     <div id="draw-seats" aria-label="포지션 순서"></div>
@@ -168,13 +171,13 @@
 
 <footer class="action-bar" id="actions"></footer>
 
-<script src="lib/ranges.js?v=d2fd975b01f6"></script>
-<script src="data/ranges.js?v=d2fd975b01f6"></script>
-<script src="data/equity.js?v=d2fd975b01f6"></script>
-<script src="ev.js?v=d2fd975b01f6"></script>
-<script src="core.js?v=d2fd975b01f6"></script>
-<script src="app.js?v=d2fd975b01f6"></script>
-<script src="library.js?v=d2fd975b01f6"></script>
-<script src="chart-quiz.js?v=d2fd975b01f6"></script>
+<script src="lib/ranges.js?v=859bb69981c4"></script>
+<script src="data/ranges.js?v=859bb69981c4"></script>
+<script src="data/equity.js?v=859bb69981c4"></script>
+<script src="ev.js?v=859bb69981c4"></script>
+<script src="core.js?v=859bb69981c4"></script>
+<script src="app.js?v=859bb69981c4"></script>
+<script src="library.js?v=859bb69981c4"></script>
+<script src="chart-quiz.js?v=859bb69981c4"></script>
 </body>
 </html>

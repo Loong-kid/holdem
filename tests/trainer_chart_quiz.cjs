@@ -9,6 +9,7 @@ const seen = new Set();
 
 for (let stack=10; stack<=100; stack++) {
   const heroes = new Set();
+  const targets = [false,true].map(includeJam => C.openingTargets(db,stack,includeJam));
   for (let i=0; i<7; i++) {
     const question = C.drawOpeningChart(db, String(stack), null, () => i/7+.01);
     const {spot} = question;
@@ -24,6 +25,7 @@ for (let stack=10; stack<=100; stack++) {
       const target = new Set(R.HANDS.filter(h => resolve(h).act.raise || (includeJam && resolve(h).act.jam)));
       const g = C.gradeOpeningChart(question,target,includeJam);
       assert.equal(g.target, totals.actions.raise+(includeJam ? totals.actions.jam||0 : 0));
+      assert.equal(targets[Number(includeJam)][spot.hero],g.target);
       assert.equal(g.errors,0);
       assert.equal(g.pts,100);
       assert.equal(g.verdict,"correct");

@@ -66,6 +66,10 @@
     stroke.x = e.clientX;
     stroke.y = e.clientY;
   }
+  // A fast paint stroke must not become a fling that consumes the next tap.
+  grid.addEventListener("touchmove", e => {
+    if (stroke && e.cancelable) e.preventDefault();
+  }, {passive: false});
   grid.onpointermove = extendStroke;
   grid.onpointerup = e => {
     if (stroke?.id !== e.pointerId) return;
@@ -109,6 +113,25 @@
     updateSelection();
   };
 
+  const toggleTargets = $("draw-toggle-targets");
+  function showTargets(show) {
+    toggleTargets.setAttribute("aria-expanded", String(show));
+    toggleTargets.textContent = show ? "정답 콤보 가리기" : "정답 콤보 보기";
+    const targets = show ? Core.openingTargets(DB, question.stack, scope.value === "all") : null;
+    $("draw-seats").replaceChildren(...Core.POS_ORDER.slice(0, 7).map(pos => {
+      const seat = document.createElement("span");
+      seat.textContent = Core.POS_LABEL[pos];
+      if (pos === question.spot.hero) seat.setAttribute("aria-current", "true");
+      if (targets) {
+        const count = document.createElement("b");
+        count.textContent = targets[pos];
+        seat.append(" ", count);
+      }
+      return seat;
+    }));
+  }
+  toggleTargets.onclick = () => showTargets(toggleTargets.getAttribute("aria-expanded") !== "true");
+
   function nextChart() {
     question = Core.drawOpeningChart(DB, stack.value, question?.spot.hero);
     const hero = question.spot.hero;
@@ -133,12 +156,7 @@
     $("draw-bb").textContent = "유효 " + question.stack + "bb";
     $("draw-instruction").textContent = (hero === "UTG" ? "첫 액션입니다. " : "앞에서 모두 폴드했어요. ") +
       (scope.value === "all" ? "오픈 레이즈와 올인 핸드를 모두 선택하세요." : "올인을 제외한 오픈 레이즈 핸드를 선택하세요.");
-    $("draw-seats").replaceChildren(...Core.POS_ORDER.slice(0, 7).map(pos => {
-      const seat = document.createElement("span");
-      seat.textContent = Core.POS_LABEL[pos];
-      if (pos === hero) seat.setAttribute("aria-current", "true");
-      return seat;
-    }));
+    showTargets(false);
     $("draw-legend").textContent = "선택한 핸드가 금색으로 표시돼요.";
     $("draw-result").replaceChildren();
     $("draw-play").classList.remove("graded");

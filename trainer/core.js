@@ -72,15 +72,36 @@
   const SCORE_TYPES = [...STAGES, CHART_QUIZ];
   const STACK_BANDS = [[10, 19], [20, 39], [40, 100]];
 
+  function openingSpotsAt(db, stack) {
+    // At 20/40bb the next chart starts. The deepest chart includes 100bb.
+    return stageSpots(db, "open").filter(s => stack >= s.stack[0] &&
+      (stack < s.stack[1] || stack === 100 && s.stack[1] === 100));
+  }
+
   function drawOpeningChart(db, mode, previousHero = null, rnd = Math.random) {
     const pick = items => items[Math.floor(rnd() * items.length)];
     const band = mode === "all" ? pick(STACK_BANDS) : STACK_BANDS.find(([lo, hi]) => mode === lo + "-" + hi);
     const stack = band ? band[0] + Math.floor(rnd() * (band[1] - band[0] + 1)) : Number(mode);
     if (!Number.isInteger(stack) || stack < 10 || stack > 100) throw new Error("Invalid opening stack");
-    // At 20/40bb the next chart starts. The deepest chart includes 100bb.
-    const spots = stageSpots(db, "open").filter(s => s.hero !== previousHero &&
-      stack >= s.stack[0] && (stack < s.stack[1] || stack === 100 && s.stack[1] === 100));
+    const spots = openingSpotsAt(db, stack).filter(s => s.hero !== previousHero);
     return { spot: pick(spots), stack, stageId: CHART_QUIZ.id, step: "chart" };
+  }
+
+  function isOpeningHand(rule, includeJam) {
+    return rule.act.raise === 1 || (includeJam && rule.act.jam === 1);
+  }
+
+  function openingTargets(db, stack, includeJam) {
+    const targets = {};
+    for (const spot of openingSpotsAt(db, stack)) {
+      let total = 0;
+      for (const hand of R.HANDS) {
+        const rule = R.resolve(spot, hand, {stack});
+        if (rule && isOpeningHand(rule, includeJam)) total += R.comboCount(hand);
+      }
+      targets[spot.hero] = total;
+    }
+    return targets;
   }
 
   function gradeOpeningChart(question, selected, includeJam) {
@@ -90,7 +111,7 @@
     for (const hand of R.HANDS) {
       const rule = R.resolve(spot, hand, {stack});
       if (!rule) continue;
-      const wanted = rule.act.raise === 1 || (includeJam && rule.act.jam === 1);
+      const wanted = isOpeningHand(rule, includeJam);
       const combos = R.comboCount(hand);
       if (wanted) {
         target += combos;
@@ -493,7 +514,7 @@
 
   const api = {
     POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES, SCORE_TYPES, CHART_QUIZ, STACK_BANDS,
-    drawOpeningChart, gradeOpeningChart,
+    drawOpeningChart, gradeOpeningChart, openingTargets,
     newProgress, restoreProgress, stageStats, resetScores, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
     pickSpotFacing, tableOrder, heroIP, raiseSize,
     grade, record, actName, actText, explain,

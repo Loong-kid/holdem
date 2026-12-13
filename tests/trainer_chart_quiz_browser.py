@@ -27,6 +27,11 @@ with sync_playwright() as p:
         assert page.locator('#draw-bb').inner_text() == '유효 48bb'
         assert page.locator('#draw-result').inner_text() == ''
         hero = page.locator('#draw-hero').inner_text()
+        toggle = page.locator('#draw-toggle-targets')
+        targets = page.locator('#draw-seats b')
+        def toggle_hint():
+            toggle.tap() if mobile else toggle.click()
+        assert targets.count() == 0 and toggle.get_attribute('aria-expanded') == 'false'
         def cell(hand):
             return page.locator(f'#draw-grid [data-hand="{hand}"]')
         def point(hand):
@@ -48,6 +53,14 @@ with sync_playwright() as p:
         drag("AA","ATs")
         assert count() == 5
         assert '22콤보' in page.locator('#draw-selected').inner_text()
+        toggle_hint()
+        assert toggle.get_attribute('aria-expanded') == 'true'
+        assert targets.all_text_contents() == ['152','172','196','250','338','430','622']
+        target = page.locator('#draw-seats [aria-current] b').inner_text()
+        assert page.evaluate("prog.answered===0 && prog.score===0 && document.documentElement.scrollWidth<=innerWidth")
+        page.screenshot(path=str(OUT / f"open-targets-{width}.png"),full_page=True)
+        toggle_hint()
+        assert count() == 5 and targets.count() == 0
         drag("AKs","AJs")
         assert count() == 2
         page.click('#draw-undo')
@@ -73,7 +86,9 @@ with sync_playwright() as p:
             if ((Ranges.resolve(spot,hand,{stack:48}).act.raise && hand!=='AA') || hand==='72o') c.click();
           }
         }""")
+        toggle_hint()
         page.click('#draw-submit')
+        assert f'정답 {target}콤보' in page.locator('#draw-result').inner_text()
         assert '82 / 100점' in page.locator('#draw-result').inner_text()
         assert '오차 18콤보' in page.locator('#draw-result').inner_text()
         assert cell("AA").get_attribute('class') == 'missing'
@@ -86,6 +101,7 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.screenshot(path=str(OUT / f"open-chart-{width}.png"),full_page=True)
         page.click('#draw-next')
+        assert targets.count() == 0 and toggle.get_attribute('aria-expanded') == 'false'
         assert page.locator('#draw-hero').inner_text() != hero
         assert page.locator('#draw-bb').inner_text() == '유효 48bb'
         assert count() == 0 and page.locator('#draw-grid button:disabled').count() == 0
@@ -94,8 +110,15 @@ with sync_playwright() as p:
         assert page.locator('#draw-stack').input_value() == '48'
         assert '82점' in page.locator('#draw-stats').inner_text()
         page.select_option('#draw-stack','10')
+        page.click('#draw-start')
+        toggle_hint()
+        assert targets.all_text_contents() == ['54','54','70','72','76','30','34']
+        page.click('#home-btn')
         page.select_option('#draw-scope','all')
         page.click('#draw-start')
+        assert targets.count() == 0
+        toggle_hint()
+        assert targets.all_text_contents() == ['148','152','184','224','294','450','530']
         page.evaluate("""() => {
           const hero = $('draw-hero').textContent;
           const spot = Core.stageSpots(DB,'open','10_20').find(s => Core.POS_LABEL[s.hero] === hero);
@@ -117,6 +140,6 @@ with sync_playwright() as p:
         assert page.locator('#actions').is_visible() and page.locator('#play-library-open').is_visible()
         assert not page.locator('#draw-play').is_visible()
         assert not errors, errors
-        print(f"PASS {width}px: paint/erase, undo/clear, combo errors, fixed/all, jam, reset, reload and exit")
+        print(f"PASS {width}px: show/hide position counts, paint/erase, combo errors, fixed/all, jam, reset, reload and exit")
         page.close()
     browser.close()
