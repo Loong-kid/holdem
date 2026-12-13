@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>레인지 트레이너</title>
-  <link rel="stylesheet" href="style.css?v=db8a68f40411">
+  <link rel="stylesheet" href="style.css?v=d2fd975b01f6">
 </head>
 <body>
 
@@ -17,6 +17,21 @@
     <div class="home-stats" id="home-stats"></div>
     <p class="hint hidden" id="legacy-score-note"></p>
 
+    <section class="draw-intro" aria-labelledby="draw-title">
+      <div class="stage-head">
+        <span class="stage-name" id="draw-title">오픈 레인지 그리기</span>
+        <span class="stage-prog" id="draw-stats"></span>
+      </div>
+      <p class="stage-desc">UTG부터 BTN까지 무작위로 자리를 받아 오픈할 핸드를 칠해 보세요.</p>
+      <form id="draw-form">
+        <label class="field">유효스택<select id="draw-stack"></select></label>
+        <label class="field">선택할 핸드<select id="draw-scope">
+          <option value="raise">일반 레이즈만</option>
+          <option value="all">레이즈 + 올인</option>
+        </select></label>
+        <button type="submit" class="draw-primary" id="draw-start">그리기 시작</button>
+      </form>
+    </section>
     <div id="stage-list"></div>
 
     <div class="mastery" id="mastery"></div>
@@ -89,9 +104,38 @@
   <div class="tb-stats">
     <span><span id="score-label">유형 점수</span> <b id="score">0</b></span>
     <span>연속 <b id="streak">0</b></span>
-    <span>정확도 <b id="acc">-</b></span>
+    <span><span id="acc-label">정확도</span> <b id="acc">-</b></span>
   </div>
 </header>
+
+<main id="draw-play" aria-labelledby="draw-prompt">
+  <section class="draw-context">
+    <div class="draw-kicker" id="draw-mode"></div>
+    <h2 id="draw-prompt"><span id="draw-hero"></span> <span id="draw-bb"></span></h2>
+    <p id="draw-instruction"></p>
+    <div id="draw-seats" aria-label="포지션 순서"></div>
+  </section>
+  <section class="draw-board">
+    <div class="draw-toolbar">
+      <span id="draw-selected"></span>
+      <button class="small" id="draw-undo">되돌리기</button>
+      <button class="small" id="draw-clear">비우기</button>
+    </div>
+    <div id="draw-grid" class="mini" role="group" aria-label="오픈 레인지 선택" aria-describedby="draw-tip"></div>
+    <div class="draw-legend" id="draw-legend"></div>
+  </section>
+  <section class="draw-panel">
+    <div id="draw-help">
+      <h3>채점 기준</h3>
+      <p>100점에서 빠뜨리거나 더 고른 콤보당 1점씩 차감해요. 최저 0점이에요.</p>
+      <div class="draw-units"><span>페어 <b>6</b></span><span>수딧 <b>4</b></span><span>오프수트 <b>12</b></span></div>
+    </div>
+    <div id="draw-result" class="hidden" role="status"></div>
+    <button class="draw-primary" id="draw-submit">정답 제출</button>
+    <button class="draw-primary hidden" id="draw-next">다음 문제 →</button>
+    <p class="hint" id="draw-tip">클릭하거나 드래그해서 칠하세요. 선택한 칸에서 시작하면 지울 수 있어요.</p>
+  </section>
+</main>
 
 <main class="play">
   <section class="table-wrap">
@@ -124,12 +168,13 @@
 
 <footer class="action-bar" id="actions"></footer>
 
-<script src="lib/ranges.js?v=db8a68f40411"></script>
-<script src="data/ranges.js?v=db8a68f40411"></script>
-<script src="data/equity.js?v=db8a68f40411"></script>
-<script src="ev.js?v=db8a68f40411"></script>
-<script src="core.js?v=db8a68f40411"></script>
-<script src="app.js?v=db8a68f40411"></script>
-<script src="library.js?v=db8a68f40411"></script>
+<script src="lib/ranges.js?v=d2fd975b01f6"></script>
+<script src="data/ranges.js?v=d2fd975b01f6"></script>
+<script src="data/equity.js?v=d2fd975b01f6"></script>
+<script src="ev.js?v=d2fd975b01f6"></script>
+<script src="core.js?v=d2fd975b01f6"></script>
+<script src="app.js?v=d2fd975b01f6"></script>
+<script src="library.js?v=d2fd975b01f6"></script>
+<script src="chart-quiz.js?v=d2fd975b01f6"></script>
 </body>
 </html>

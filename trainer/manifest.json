@@ -1,13 +1,14 @@
 {
-  "version": "db8a68f40411",
+  "version": "d2fd975b01f6",
   "files": {
-    "index.html": "3d91a7b9ac403a2a52c8538f6a3e2980685fcf90a0d7d87b4cbaa845fbcc4a71",
-    "style.css": "c71332ee7909306dc014f7385e443ead1fbfcdc0c3e8e50cc45997b3cc9d7123",
-    "app.js": "2871ab2f2da5b283501132b83aaef8dda64e351ce7fe055e004abe711f5ff2a5",
-    "core.js": "2b8fcd2fb72ef78c3c8ffcb6033afdc232d2ff95121d869e6bc088095b33e234",
+    "index.html": "adfc3594ed991f93e231ae938e8ec3b006dc3266b8b9ff2226109862457bc9a0",
+    "style.css": "92feb92259d9dc94f0a3ffe35b71c8cc6101fc14853ec1be2442a5e55a12a065",
+    "app.js": "ab61bb44c495868b75231336158eb67a470eb42ee49de9ac3e23c7c4358b53a2",
+    "core.js": "a9d17a734d17f60b039097e6de2d99a70619ae3105b01ecb5157a70f5913c4f7",
     "ev.js": "6c3c5319c232a96f016f4e5e913e4734e5261d31dee0e03e3b5483bb433dc938",
     "library.js": "21d151ca5b3808f64277556505043fb62286e3b01722d9d87d14e4daa9a24073",
-    "lib/ranges.js": "bb40a3f7f055ca32299644b3e03bf020cf965c1e08a53b60d1aba495f8762419",
+    "chart-quiz.js": "333af6eeaa4a7ab5adb741c201e17d7a33b10a31e0b3c59cd86db6c5ca5cc90d",
+    "lib/ranges.js": "353493c19dc3fe3c2d757b700520bab6fe879fea9bb46c656ffae0ee87aab97a",
     "data/ranges.js": "efa994ff370086a5360b7bdd4b1d720ac3d59e7a82e8a2d5939ea5745119f291",
     "data/equity.js": "27cded4d2979e9e5de4e56a04de1ae43e9a48d3f06407194df0a76209608d1ef"
   }

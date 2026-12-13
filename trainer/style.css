@@ -318,6 +318,82 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .three-bets details p { margin: 5px 0; }
 .three-bets details p:last-child { color: var(--muted); font-size: 11px; }
 
+/* 오픈 레인지 그리기 */
+.draw-intro { padding: 15px; border: 1px solid #8e7941; border-radius: 12px; background: #203d2d; margin-bottom: 14px; }
+.draw-intro .stage-name { color: var(--gold); }
+.draw-intro .stage-head { flex-wrap: wrap; gap: 3px 10px; }
+#draw-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 9px; }
+#draw-form .field { min-width: 0; margin: 0; font-size: 12px; }
+#draw-form select { padding: 8px 5px; height: 39px; font-size: 13px; }
+.draw-primary { border: 0; border-radius: 8px; padding: 0 18px; min-height: 39px; font-size: 14px; font-weight: 750; color: #19251b; background: var(--gold); cursor: pointer; }
+.draw-primary:hover { background: #ffdc80; }
+.draw-primary:disabled { cursor: default; background: #496253; color: #c4d4c8; }
+#draw-play, .drawing .play, .drawing .action-bar, .drawing #play-library-open { display: none; }
+.drawing #draw-play {
+  width: min(910px, 100%); margin: auto; padding: 18px; display: grid; align-items: start;
+  grid-template-columns: minmax(0, 1fr) 302px; gap: 14px 22px; grid-template-rows: auto 1fr;
+}
+.draw-context, .draw-panel, .draw-board { min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 19px; background: var(--panel); }
+.draw-board { grid-area: 1 / 1 / 3 / 2; padding: 14px; }
+.draw-kicker { font-size: 12px; color: var(--muted); }
+#draw-prompt { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin: 9px 0 4px; font-size: 30px; color: var(--gold); }
+#draw-bb { color: #f0f5f2; font-size: 19px; }
+#draw-instruction, .draw-panel p { line-height: 1.55; font-size: 14px; color: #c8dcd0; margin: 7px 0 14px; word-break: keep-all; }
+#draw-seats { display: flex; gap: 3px; }
+#draw-seats span { font-size: 10px; font-weight: 600; padding: 6px 0; text-align: center; flex: 1; border-radius: 4px; background: var(--panel-dark); color: var(--muted); }
+#draw-seats [aria-current] { color: var(--ink); background: var(--gold); }
+.draw-toolbar { display: flex; align-items: center; gap: 6px; min-height: 30px; margin-bottom: 10px; }
+#draw-selected { margin-right: auto; font-size: 14px; font-weight: 650; color: var(--gold); font-variant-numeric: tabular-nums; }
+.draw-toolbar button { font-size: 12px; padding: 6px 9px; }
+.draw-toolbar button:disabled { opacity: .45; cursor: default; }
+#draw-grid { aspect-ratio: 1; grid-template-rows: repeat(13,minmax(0,1fr)); touch-action: none; user-select: none; -webkit-user-select: none; }
+#draw-grid button { padding: 0; min-width: 0; min-height: 0; border-radius: 0; font-size: clamp(9px,1.3vw,13px); font-weight: 500; cursor: pointer; color: #b6cfbb; background: #284633; -webkit-tap-highlight-color: transparent; }
+#draw-grid button:nth-child(14n+1) { background: #375842; color: white; font-weight: 700; }
+#draw-grid button.picked { background: var(--gold); color: var(--ink); }
+#draw-grid button:disabled { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
+#draw-grid button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+@media (hover: hover) { #draw-grid button:enabled:hover { box-shadow: inset 0 0 0 2px #fff9; } }
+.draw-legend { display: flex; justify-content: center; gap: 16px; color: var(--muted); font-size: 12px; margin-top: 11px; }
+.draw-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+#draw-grid button.hit, .draw-legend .hit::before { background: #347f55; color: white; }
+#draw-grid button.missing, .draw-legend .missing::before { background: var(--gold); color: var(--ink); }
+#draw-grid button.extra, .draw-legend .extra::before { background: #ab4242; color: white; }
+.graded #draw-grid { touch-action: auto; }
+.draw-panel h3 { margin: 0; font-size: 16px; }
+.draw-units { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.draw-units b { font-size: 15px; margin-left: 3px; color: white; }
+.draw-panel .draw-primary { width: 100%; margin-top: 18px; min-height: 46px; font-size: 16px; }
+#draw-tip { margin: 11px 0 0; font-size: 12px; color: var(--muted); }
+#draw-result strong { display: block; color: var(--gold); font-size: 35px; line-height: 1.3; }
+#draw-result small { font-size: 15px; }
+#draw-result details { border-top: 1px solid var(--line); padding: 7px 0; color: #d8e6dd; font-size: 13px; line-height: 1.6; }
+#draw-result summary { cursor: pointer; font-weight: bold; }
+@media (max-width: 760px) {
+  .drawing #draw-play { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); margin: 0 auto; gap: 9px; padding: 10px; }
+  .draw-context, .draw-panel, .draw-board { padding: 10px; }
+  .draw-board { grid-area: auto; }
+  #draw-prompt { font-size: 23px; margin: 3px 0; }
+  #draw-bb { font-size: 16px; }
+  #draw-instruction, .draw-panel p { font-size: 12px; margin: 3px 0 7px; }
+  #draw-grid button { font-size: clamp(8px,2.5vw,12px); letter-spacing: -.03em; }
+  .draw-toolbar { gap: 4px; margin-bottom: 6px; }
+  .draw-toolbar button { padding: 6px; font-size: 11px; }
+  #draw-selected { font-size: 12px; }
+  #draw-help h3, .draw-units { display: none; }
+  .draw-panel .draw-primary { margin-top: 5px; }
+  #draw-result strong { font-size: 26px; }
+  #draw-result h3 { float: right; margin-top: 6px; }
+  .drawing .topbar { padding: 7px 10px; gap: 6px; font-size: 12px; }
+  .drawing .tb-left { gap: 6px; }
+  .drawing .tb-left .small { font-size: 12px; padding: 5px 7px; }
+}
+@media (max-width: 550px) {
+  #draw-form { grid-template-columns: 1fr 1fr; }
+  #draw-start { grid-column: 1 / -1; }
+  .draw-intro { padding: 11px; }
+  #draw-form select { font-size: 12px; }
+}
+
 /* ---------- 좁은 화면 (폰) ---------- */
 @media (max-width: 900px) {
   .play { flex-direction: column; align-items: stretch; padding: 10px 10px 0; }

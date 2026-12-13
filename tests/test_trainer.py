@@ -24,7 +24,7 @@ class TrainerTests(unittest.TestCase):
         self.assertIn("no-cache", response.headers["cache-control"])
         self.assertIn("레인지 트레이너", response.text)
         files = re.findall(r'(?:src|href)="([^" ]+\.(?:js|css)\?v=[a-f0-9]+)"', response.text)
-        self.assertEqual(len(files), 8)
+        self.assertEqual(len(files), 9)
         manifest = json.loads((ROOT / "trainer/manifest.json").read_text())
         for name, expected in manifest["files"].items():
             asset = self.client.get("/trainer/" + name)

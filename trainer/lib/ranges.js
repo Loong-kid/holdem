@@ -148,7 +148,7 @@
     return groups;
   }
 
-  const api = { HANDS, VALUE_3BET_HANDS, resolve, followup, bestActions, index, countCombos, countThreeBets };
+  const api = { HANDS, VALUE_3BET_HANDS, resolve, followup, bestActions, index, comboCount, countCombos, countThreeBets };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Ranges = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

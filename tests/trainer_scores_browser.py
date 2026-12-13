@@ -45,7 +45,7 @@ with sync_playwright() as p:
         assert page.evaluate("prog.score===1339 && prog.legacyScore===1234 && prog.stages.open.score===105 && prog.stages.push.score===0")
         history = page.evaluate("JSON.stringify({n:prog.answered,ok:prog.correct,spots:prog.spots,review:prog.review,settings:prog.settings})")
         page.locator("#score-settings-open").click()
-        assert page.locator("#score-reset-scope option").count() == 9
+        assert page.locator("#score-reset-scope option").count() == 10
         page.select_option("#score-reset-scope", "open")
         page.once("dialog", lambda d: d.accept())
         page.locator("#reset-scores").click()

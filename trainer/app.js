@@ -99,7 +99,10 @@ const opponentText = () => q.villainLabel || Core.POS_LABEL[q.villain] || q.vill
 
 // ---------- 홈 ----------
 function renderHome() {
+  document.body.classList.remove("drawing");
   $("home").classList.remove("hidden");
+  const chart = Core.stageStats(prog, Core.CHART_QUIZ.id);
+  $("draw-stats").textContent = chart.score.toLocaleString() + "점 · " + chart.n + "문제 · 만점 " + chart.ok + "회";
   const acc = prog.answered ? Math.round((100 * prog.correct) / prog.answered) + "%" : "-";
   $("home-stats").innerHTML =
     `<span><b>${prog.score.toLocaleString()}</b>전체 점수</span><span><b>${prog.answered}</b>푼 문제</span>` +
@@ -641,6 +644,7 @@ function renderMini() {
 }
 
 function updateTopbar(bump) {
+  $("acc-label").textContent = stageId === Core.CHART_QUIZ.id ? "만점률" : "정확도";
   const stats = stageId ? Core.stageStats(prog, stageId) : { score: prog.score, streak: prog.streak, n: prog.answered, ok: prog.correct };
   $("score-label").textContent = stageId ? "유형 점수" : "전체 점수";
   $("score").textContent = stats.score.toLocaleString();
@@ -672,7 +676,7 @@ function openSettings() {
   $("score-reset-status").textContent = "";
   $("ante").value = prog.settings.ante;
   $("sound").checked = prog.settings.sound;
-  $("score-reset-scope").replaceChildren(...[["all", "전체 유형 + 이전 통합 점수"], ...Core.STAGES.map(s => [s.id, s.name])].map(([id, label]) => {
+  $("score-reset-scope").replaceChildren(...[["all", "전체 유형 + 이전 통합 점수"], ...Core.SCORE_TYPES.map(s => [s.id, s.name])].map(([id, label]) => {
     const option = document.createElement("option"); option.value = id; option.textContent = label; return option;
   }));
   $("settings").classList.remove("hidden");
@@ -680,7 +684,7 @@ function openSettings() {
 $("settings-open").onclick = openSettings;
 $("score-settings-open").onclick = () => { openSettings(); $("score-reset-scope").focus(); };
 function resetScoreScope(id) {
-  const name = id === "all" ? "전체 유형과 이전 통합 점수" : Core.STAGES.find(s => s.id === id).name;
+  const name = id === "all" ? "전체 유형과 이전 통합 점수" : Core.SCORE_TYPES.find(s => s.id === id).name;
   if (!confirm(`${name}의 점수와 연속 기록을 초기화할까요? 정확도·복습 기록·해금 상태는 유지됩니다.`)) return;
   Core.resetScores(prog, id === "all" ? null : id);
   saveProgress(); updateTopbar();

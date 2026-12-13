@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 FILES = (
-    "index.html", "style.css", "app.js", "core.js", "ev.js", "library.js",
+    "index.html", "style.css", "app.js", "core.js", "ev.js", "library.js", "chart-quiz.js",
     "lib/ranges.js", "data/ranges.js", "data/equity.js",
 )
 HERE = Path(__file__).resolve().parent
@@ -42,7 +42,7 @@ def main():
                     if not (destination / name).is_file() or (destination / name).read_bytes() != data]
         if mismatch:
             parser.exit(1, "Trainer bundle out of sync: " + ", ".join(mismatch) + "\n")
-        print("Trainer bundle matches source (9 runtime files + manifest)")
+        print(f"Trainer bundle matches source ({len(FILES)} runtime files + manifest)")
         return
     for name, data in payload.items():
         path = destination / name

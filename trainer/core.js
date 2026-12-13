@@ -67,6 +67,45 @@
     },
   ];
 
+  // A whole chart is one scored attempt, separate from single-hand stages.
+  const CHART_QUIZ = { id: "openChart", name: "오픈 레인지 그리기" };
+  const SCORE_TYPES = [...STAGES, CHART_QUIZ];
+  const STACK_BANDS = [[10, 19], [20, 39], [40, 100]];
+
+  function drawOpeningChart(db, mode, previousHero = null, rnd = Math.random) {
+    const pick = items => items[Math.floor(rnd() * items.length)];
+    const band = mode === "all" ? pick(STACK_BANDS) : STACK_BANDS.find(([lo, hi]) => mode === lo + "-" + hi);
+    const stack = band ? band[0] + Math.floor(rnd() * (band[1] - band[0] + 1)) : Number(mode);
+    if (!Number.isInteger(stack) || stack < 10 || stack > 100) throw new Error("Invalid opening stack");
+    // At 20/40bb the next chart starts. The deepest chart includes 100bb.
+    const spots = stageSpots(db, "open").filter(s => s.hero !== previousHero &&
+      stack >= s.stack[0] && (stack < s.stack[1] || stack === 100 && s.stack[1] === 100));
+    return { spot: pick(spots), stack, stageId: CHART_QUIZ.id, step: "chart" };
+  }
+
+  function gradeOpeningChart(question, selected, includeJam) {
+    const {spot, stack} = question;
+    const hit = [], missing = [], extra = [];
+    let target = 0, missed = 0, excess = 0;
+    for (const hand of R.HANDS) {
+      const rule = R.resolve(spot, hand, {stack});
+      if (!rule) continue;
+      const wanted = rule.act.raise === 1 || (includeJam && rule.act.jam === 1);
+      const combos = R.comboCount(hand);
+      if (wanted) {
+        target += combos;
+        if (selected.has(hand)) hit.push(hand);
+        else { missing.push(hand); missed += combos; }
+      } else if (selected.has(hand)) {
+        extra.push(hand);
+        excess += combos;
+      }
+    }
+    const errors = missed + excess;
+    return { hit, missing, extra, target, missed, excess, errors,
+      pts: Math.max(0, 100 - errors), verdict: errors ? "wrong" : "correct" };
+  }
+
   // ---------- 진행 기록 ----------
   function newProgress() {
     return {
@@ -102,7 +141,7 @@
 
   // Score resets leave mastery, review scheduling, unlocks and settings intact.
   function resetScores(prog, stageId = null) {
-    if (stageId !== null && !STAGES.some(s => s.id === stageId)) throw new Error("Unknown stage");
+    if (stageId !== null && !SCORE_TYPES.some(s => s.id === stageId)) throw new Error("Unknown stage");
     if (prog.scoreVersion !== 2) Object.assign(prog, restoreProgress(prog));
     const ids = stageId === null ? Object.keys(prog.stages) : [stageId];
     for (const id of ids) prog.stages[id] = { ...stageStats(prog, id), score: 0, streak: 0, bestStreak: 0 };
@@ -366,11 +405,13 @@
     stage.streak = ok ? stage.streak + 1 : 0;
     stage.bestStreak = Math.max(stage.bestStreak, stage.streak);
     const mult = 1 + Math.min(stage.streak, 20) * 0.05;       // 유형별 연속 정답 배율 최대 x2
-    const gained = g.pts > 0 ? Math.round(g.pts * mult) : g.pts;
+    const gained = g.pts > 0 && q.step !== "chart" ? Math.round(g.pts * mult) : g.pts;
     stage.score = Math.max(0, stage.score + gained);
     prog.stages[q.stageId] = stage;
     prog.score = totalScore(prog);
-    for (const [bag, key] of [[prog.stages, q.stageId], [prog.spots, q.spot.id]]) {
+    const records = [[prog.stages, q.stageId]];
+    if (q.step !== "chart") records.push([prog.spots, q.spot.id]);
+    for (const [bag, key] of records) {
       bag[key] = bag[key] || { n: 0, ok: 0 };
       bag[key].n += 1;
       if (ok) bag[key].ok += 1;
@@ -451,7 +492,8 @@
   }
 
   const api = {
-    POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES,
+    POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES, SCORE_TYPES, CHART_QUIZ, STACK_BANDS,
+    drawOpeningChart, gradeOpeningChart,
     newProgress, restoreProgress, stageStats, resetScores, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
     pickSpotFacing, tableOrder, heroIP, raiseSize,
     grade, record, actName, actText, explain,
