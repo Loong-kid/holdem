@@ -1,13 +1,13 @@
 {
-  "version": "62f3d4ec06ba",
+  "version": "db8a68f40411",
   "files": {
-    "index.html": "0334f1dc934aefb3e2c204749cd84e8d89a3f9784de71e7210b9e19822922f4b",
+    "index.html": "3d91a7b9ac403a2a52c8538f6a3e2980685fcf90a0d7d87b4cbaa845fbcc4a71",
     "style.css": "c71332ee7909306dc014f7385e443ead1fbfcdc0c3e8e50cc45997b3cc9d7123",
-    "app.js": "fe7291285c70ba2db2e710d1cabf9ccec8b06a5281d1f11def2ca1794107f9cd",
+    "app.js": "2871ab2f2da5b283501132b83aaef8dda64e351ce7fe055e004abe711f5ff2a5",
     "core.js": "2b8fcd2fb72ef78c3c8ffcb6033afdc232d2ff95121d869e6bc088095b33e234",
     "ev.js": "6c3c5319c232a96f016f4e5e913e4734e5261d31dee0e03e3b5483bb433dc938",
     "library.js": "21d151ca5b3808f64277556505043fb62286e3b01722d9d87d14e4daa9a24073",
-    "lib/ranges.js": "11a5ab359c76be4d3b5b8833e0b5b7b80019176ab96c21f5fbfbc7bbd761fdf6",
+    "lib/ranges.js": "bb40a3f7f055ca32299644b3e03bf020cf965c1e08a53b60d1aba495f8762419",
     "data/ranges.js": "efa994ff370086a5360b7bdd4b1d720ac3d59e7a82e8a2d5939ea5745119f291",
     "data/equity.js": "27cded4d2979e9e5de4e56a04de1ae43e9a48d3f06407194df0a76209608d1ef"
   }

@@ -93,8 +93,10 @@
     return result;
   }
 
-  // Only first-action labels establish intent. A 4-bet call or a 5-bet
-  // (even all-in) doesn't tell us why the original 3-bet was made.
+  // Training convention for the breakdown only. Never changes a chart action.
+  const VALUE_3BET_HANDS = Object.freeze(["AA", "AKs", "AKo", "KK", "QQ"]);
+
+  // A 4-bet call or 5-bet alone doesn't establish the original 3-bet intent.
   function threeBetGroup(label, hand, rules, stack) {
     const rule = rules.get(hand);
     // This label explicitly assigns value at 25bb+. Only the continuation
@@ -131,17 +133,22 @@
     for (const key of ["value", "bluff", "candidate", "unclear"]) {
       groups[key] = { combos: 0, hands: [] };
     }
+    groups.value.byConvention = [];
     for (const [hand, rule] of rules) {
       if (!(rule?.act.raise > 0)) continue;
       const label = spot.legend[spot.grid[hand]]?.label || "";
-      const key = threeBetGroup(label, hand, rules, stack);
+      let key = threeBetGroup(label, hand, rules, stack);
+      if (key !== "value" && VALUE_3BET_HANDS.includes(hand)) {
+        groups.value.byConvention.push(hand);
+        key = "value";
+      }
       groups[key].combos += comboCount(hand) * rule.act.raise;
       groups[key].hands.push(hand);
     }
     return groups;
   }
 
-  const api = { HANDS, resolve, followup, bestActions, index, countCombos, countThreeBets };
+  const api = { HANDS, VALUE_3BET_HANDS, resolve, followup, bestActions, index, countCombos, countThreeBets };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Ranges = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

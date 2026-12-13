@@ -59,6 +59,13 @@ with sync_playwright() as p:
         assert 'AA · 밸류' in library.inner_text()
         page.select_option('#library-stack','65')
         check_counts('#library-combos', [44,0,52,20])
+        page.select_option('#library-spot','vs_open/50bbplus/mp_vs_utg')
+        page.select_option('#library-stack','82')
+        check_counts('#library-combos', [34,0,4,20])
+        assert library.locator('[data-group=value] dt').inner_text() == '밸류'
+        library.locator('summary').click()
+        assert '고정 기준으로 포함한 핸드 · AA, AKs, AKo, KK, QQ' in library.inner_text()
+        library.locator('summary').click()
         page.select_option('#library-spot','vs_open/defending/vs_40pct')
         check_counts('#library-combos', [96,66])
         assert page.locator('#library-combos [data-action=call] strong').inner_text() == '672'

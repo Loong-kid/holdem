@@ -503,7 +503,7 @@ function renderThreeBets(groups, total, selectedHand) {
     const col = document.createElement("div");
     col.dataset.group = key;
     const name = document.createElement("dt");
-    name.textContent = label + (key === "value" || key === "bluff" ? " 명시" : "");
+    name.textContent = key === "bluff" ? "블러프 명시" : label;
     const value = document.createElement("dd");
     value.textContent = String(combos);
     const share = document.createElement("small");
@@ -524,8 +524,14 @@ function renderThreeBets(groups, total, selectedHand) {
     row.append(title, hands.join(", "));
     details.append(row);
   }
+  if (groups.value.byConvention.length) {
+    const extra = document.createElement("p");
+    extra.textContent = "밸류 중 고정 기준으로 포함한 핸드 · " + groups.value.byConvention.join(", ");
+    details.append(extra);
+  }
   const criteria = document.createElement("p");
-  criteria.textContent = "비율은 일반 3벳 중 비중이에요. 밸류와 블러프는 원본에 명시된 경우만 집계해요. 4벳 콜이나 5벳만으로는 의도를 판단하지 않아요.";
+  criteria.textContent = "비율은 올인을 제외한 일반 3벳 기준이에요. " + Ranges.VALUE_3BET_HANDS.join(", ") +
+    "는 3벳하는 비중만큼 항상 밸류로 계산해요. 다른 핸드는 원본에 밸류나 블러프가 명시된 경우만 해당 항목에 넣어요. 4벳 콜이나 5벳만으로는 의도를 판단하지 않아요.";
   if (groups.candidate.combos) criteria.textContent += " 블러프 후보는 3B / Fold 중 낮은 카드가 9 이하인 핸드에서 골라요. 같은 수딧 또는 오프수트 중 높은 카드가 같거나 한 단계 높고 키커가 더 좋은 핸드로 100% 콜할 때만 후보로 봐요.";
   if (groups.unclear.combos) criteria.textContent += " 그 밖에 의도가 불분명하거나 첫 액션을 추론한 경우는 미분류예요.";
   details.append(criteria);

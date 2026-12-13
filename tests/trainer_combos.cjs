@@ -35,6 +35,7 @@ const btn = groupsAt('50bbplus/btn_vs_co',82);
 assert.deepEqual(Object.values(btn).map(g=>g.combos),[44,0,52,40]);
 assert(btn.candidate.hands.includes('A2s'));
 assert(btn.value.hands.includes('AA'));
+assert.deepEqual(btn.value.byConvention,[]);
 assert(btn.unclear.hands.includes('AQo')); // Calling a 4-bet isn't proof of value.
 assert.equal(groupsAt('50bbplus/btn_vs_co',65).unclear.combos,20);
 assert(groupsAt('40_50bb/utg1_vs_utg',43).unclear.hands.includes('AQo')); // 3B/Fold alone isn't proof either.
@@ -42,7 +43,16 @@ assert.deepEqual(Object.values(groupsAt('defending/vs_40pct',null,null)).map(g=>
 assert.deepEqual(Object.values(groupsAt('20bb/sb_vs_co',27)).map(g=>g.combos),[46,28,0,12]);
 assert(groupsAt('20bb/bb_vs_co',27).value.hands.includes('AKs'));
 assert(groupsAt('50bbplus/btn_vs_utg',74).value.hands.includes('QQ'));
-assert(groupsAt('50bbplus/btn_vs_utg',76).unclear.hands.includes('QQ'));
+assert(groupsAt('50bbplus/btn_vs_utg',76).value.byConvention.includes('QQ'));
+const premiums = ['AA','AKs','AKo','KK','QQ'];
+const mp = groupsAt('50bbplus/mp_vs_utg',82);
+assert.deepEqual(mp.value.byConvention,premiums);
+assert.equal(mp.value.combos,34);
+assert.equal(mp.unclear.combos,20);
+const split = R.countThreeBets({kind:'vs_open',grid:{QQ:0,AA:0,AKs:0},legend:[{label:'3B + Call 4B'}]},
+  new Map([['QQ',{act:{raise:0.5,call:0.5},src:'inferred'}],['AA',{act:{jam:1}}],['AKs',{act:{call:1}}]]),62);
+assert.deepEqual(split.value.hands,['QQ']);
+assert.equal(split.value.combos,3);
 const jamBack = {act:{raise:1},then:{vs_raise:[{act:{jam:1}}]}};
 const synthetic = {kind:'vs_open',grid:{A5s:0,A4s:1,A3s:2,A2s:3},
   legend:['3bet/Broke','3B + 5B Bluff','3B Bluff','3B / Fold'].map(label=>({label}))};
@@ -66,7 +76,9 @@ for (const spot of db.spots) for (const stack of C.sampleStacks(spot)) {
       if (rule && Object.keys(rule.act).length>1) mixed=true;
     }
     if (spot.kind === 'vs_open') {
-      const groups=Object.values(R.countThreeBets(spot,rules,stack));
+      const breakdown=R.countThreeBets(spot,rules,stack);
+      for(const h of premiums) assert.equal(breakdown.value.hands.includes(h),rules.get(h)?.act.raise>0,spot.id+' '+h);
+      const groups=Object.values(breakdown);
       assert.equal(groups.reduce((sum,g)=>sum+g.combos,0),summary.actions.raise||0,spot.id);
       assert.deepEqual(groups.flatMap(g=>g.hands).sort(),R.HANDS.filter(h=>rules.get(h)?.act.raise>0).sort());
     }
