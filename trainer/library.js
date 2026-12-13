@@ -36,7 +36,7 @@ function searchLibrary() {
 function configureLibrary() {
   const spot = librarySpot();
   if (!spot) {
-    $("library-grid").replaceChildren(); $("library-detail").replaceChildren();
+    $("library-grid").replaceChildren(); $("library-detail").replaceChildren(); $("library-combos").replaceChildren();
     $("library-note").textContent = "검색 결과 없음";
     libraryOptions($("library-stack"), []); libraryOptions($("library-size"), []);
     return;
@@ -57,6 +57,8 @@ function renderLibrary() {
   if (!spot) return;
   const stack = $("library-stack").value === "" ? null : Number($("library-stack").value);
   const size = $("library-size").value === "" ? null : Number($("library-size").value);
+  const comboSummary = Ranges.countCombos((hand) => Ranges.resolve(spot, hand, { stack, size }));
+  renderComboSummary($("library-combos"), comboSummary, "first", spot.kind, spot.choices);
   $("library-grid").replaceChildren(...Ranges.HANDS.map((hand) => {
     const cell = document.createElement("button");
     const rule = Ranges.resolve(spot, hand, { stack, size });

@@ -479,6 +479,31 @@ function renderEv(g) {
 
 const MINI_COLORS = { fold: "#4a5a50", raise: "#c9952f", jam: "#d4572a", call: "#3b8a5a", limp: "#3b6ea2", check: "#3b6ea2", other: "#3d4f45" };
 
+function renderComboSummary(container, summary, step, kind, choices) {
+  const format = (n) => n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const available = new Set([...(choices || []), ...Object.keys(summary.actions)]);
+  const list = document.createElement("dl");
+  list.className = "combo-list";
+  function item(action, label, count) {
+    const row = document.createElement("div"); row.className = "combo-item"; row.dataset.action = action;
+    const title = document.createElement("dt"); title.textContent = label;
+    const value = document.createElement("dd");
+    const number = document.createElement("strong"); number.textContent = format(count);
+    const unit = document.createElement("span"); unit.textContent = "콤보";
+    const percent = document.createElement("small"); percent.textContent = `${(count / 1326 * 100).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}%`;
+    value.append(number, unit, percent); row.append(title, value); list.append(row);
+  }
+  for (const action of ["call", "raise", "jam", "limp", "check", "fold", "other"]) {
+    if (available.has(action)) item(action, Core.actName(action, step, kind), summary.actions[action] || 0);
+  }
+  if (summary.unknown > 0) item("unknown", "기록 없음", summary.unknown);
+  const note = document.createElement("p"); note.className = "combo-note";
+  note.textContent = "전체 1,326콤보 기준 · 차트의 혼합 비율 반영 · 카드 제거 전";
+  if (step !== "first") note.textContent += " · 선행 액션 비율 반영";
+  if (available.has("raise") && available.has("jam")) note.textContent += " · 올인은 별도 집계";
+  container.replaceChildren(list, note);
+}
+
 // 이 상황의 13x13 정답 지도 — 내 핸드 위치를 흰 테두리로
 function renderMini() {
   const mini = $("mini");
@@ -486,6 +511,8 @@ function renderMini() {
   const seen = new Set();
   const kind = q.spot.kind;
   const follow = q.step !== "first";
+  const comboRules = new Map();
+  const comboWeights = new Map();
   Ranges.HANDS.forEach((h) => {
     const d = document.createElement("div");
     d.textContent = h;
@@ -494,6 +521,7 @@ function renderMini() {
       // 첫 행동으로 레이즈하는 핸드만 후속 대응을 보여준다
       const r = Ranges.resolve(q.spot, h, { stack: q.stack, size: q.facing });
       const raises = r && r.act[q.after || "raise"] > 0;
+      comboWeights.set(h, raises ? r.act[q.after || "raise"] : 0);
       if (!raises) {
         d.className = "none";
         d.title = `${h}: ${q.after === "limp" ? "림프 안 함" : "선행 레이즈 안 함"}`;
@@ -507,6 +535,7 @@ function renderMini() {
     } else {
       rule = Ranges.resolve(q.spot, h, { stack: q.stack, size: q.facing });
     }
+    comboRules.set(h, rule);
     let cls = "unknown", txt = "차트에 기록 없음", mixOf = null;
     if (rule) {
       const best = Ranges.bestActions(rule);
@@ -539,6 +568,8 @@ function renderMini() {
   names.mix = "혼합 (둘 다 정답 · 줄무늬 = 두 행동 색)";
   colors.mix = "repeating-linear-gradient(45deg, #c9952f, #c9952f 2px, #3b8a5a 2px, #3b8a5a 4px)";
   $("mini-legend").innerHTML = [...seen].map((c) => `<span><i style="background:${colors[c]}"></i>${names[c] || c}</span>`).join("");
+  const summary = Ranges.countCombos((h) => comboRules.get(h), (h) => follow ? comboWeights.get(h) || 0 : 1);
+  renderComboSummary($("mini-combos"), summary, q.step, kind, q.choices);
 }
 
 function updateTopbar(bump) {

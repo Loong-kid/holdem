@@ -108,6 +108,8 @@ static/          index.html / style.css / app.js (포커 테이블 UI)
 
 전체 차트 목록은 UTG → UTG+1 → UTG+2 → MP → HJ → CO → BTN → SB → BB 순이다. 같은 포지션에서는 테이블 유형·상황별로 묶고 상대 포지션과 스택 순으로 정렬한다. 검색과 차트 휠 탐색도 이 순서를 유지하며 퀴즈 출제 순서에는 영향을 주지 않는다.
 
+전체 차트와 문제 해설 차트 아래에는 액션별 콤보 수와 전체 1,326콤보 대비 비율을 표시한다. 페어 6·수딧 4·오프수트 12콤보에 차트의 혼합 빈도를 곱하며 스택/오픈 크기를 바꾸면 다시 계산한다. 후속 대응은 선행 액션 빈도도 반영한다. 올인은 일반 레이즈/3벳과 별도이며 기록 없는 조건은 별도로 집계한다. 카드 제거는 적용하지 않는다. 계산 검증: `node tests/trainer_combos.cjs`.
+
 검증: `python -m unittest discover -s tests -p "test_*.py"`; Playwright가 설치된 Python으로 `python tests/trainer_browser.py`(Chrome, 데스크톱/폰). 테스트 서버용 Python은 `SERVER_PYTHON`으로 지정 가능하며 기본은 `.venv/Scripts/python.exe`이다.
 
 ## Render 배포

@@ -276,10 +276,26 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .act.next { background: var(--gold); color: var(--ink); min-width: 200px; }
 .act.picked { outline: 3px solid #fff; }
 
+/* 차트 콤보: 현재 조건의 가중 콤보를 색상과 함께 표시한다. */
+.combo-summary { margin-top: 10px; min-width: 0; max-width: 100%; }
+.combo-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; }
+.combo-item { flex: 1 1 110px; min-width: 0; padding: 8px 10px; background: var(--panel-dark); border: 1px solid var(--line); border-radius: 6px; }
+.combo-item dt { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.combo-item dt::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--muted); flex: none; }
+.combo-item[data-action="call"] dt::before { background: var(--a-call); }
+.combo-item[data-action="raise"] dt::before { background: var(--a-raise); }
+.combo-item[data-action="jam"] dt::before { background: var(--a-jam); }
+.combo-item[data-action="limp"] dt::before, .combo-item[data-action="check"] dt::before { background: var(--a-check); }
+.combo-item dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin: 4px 0 0; }
+.combo-item strong { font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--gold); }
+.combo-item dd span, .combo-item small { font-size: 10px; color: var(--muted); }
+.combo-item small { margin-left: auto; }
+.combo-note { margin: 6px 0 0; font-size: 10px; color: var(--muted); line-height: 1.6; }
+
 /* ---------- 좁은 화면 (폰) ---------- */
 @media (max-width: 900px) {
   .play { flex-direction: column; align-items: stretch; padding: 10px 10px 0; }
-  .side { width: auto; }
+  .side { width: auto; min-width: 0; }
   .table-wrap { padding-bottom: 60px; }
 }
 @media (max-width: 600px) {

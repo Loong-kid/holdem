@@ -72,7 +72,24 @@
     return db;
   }
 
-  const api = { HANDS, resolve, followup, bestActions, index };
+  // No card removal: each of the 169 classes expands to 6/4/12 real combos.
+  // A preceding action can restrict and frequency-weight a follow-up range.
+  function countCombos(ruleForHand, weightForHand = () => 1) {
+    const result = { actions: {}, unknown: 0, total: 0 };
+    for (const hand of HANDS) {
+      const combos = (hand.length === 2 ? 6 : hand[2] === "s" ? 4 : 12) * weightForHand(hand);
+      if (!(combos > 0)) continue;
+      result.total += combos;
+      const rule = ruleForHand(hand);
+      if (!rule) { result.unknown += combos; continue; }
+      for (const [action, frequency] of Object.entries(rule.act)) {
+        result.actions[action] = (result.actions[action] || 0) + combos * frequency;
+      }
+    }
+    return result;
+  }
+
+  const api = { HANDS, resolve, followup, bestActions, index, countCombos };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Ranges = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
