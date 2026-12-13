@@ -115,8 +115,7 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .library-controls { display: flex; gap: 12px; }
 .library-controls .field { flex: 1; min-width: 0; }
 #library-grid { width: 100%; margin-top: 12px; }
-#library-grid button { min-width: 0; padding: 5px 0; border: 0; font-family: inherit; font-size: 11px; color: #fff; cursor: pointer; border-radius: 2px; }
-#library-grid button.me { outline: 2px solid white; outline-offset: -2px; }
+#library-grid button { min-width: 0; padding: 5px 0; font-family: inherit; font-size: 11px; color: #fff; cursor: pointer; border-radius: 0; }
 #library-grid button.unknown { opacity: 0.35; }
 #library-detail { min-height: 70px; }
 #library { z-index: 20; }
@@ -242,9 +241,14 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 /* 13x13 미니 차트 */
 .mini-wrap { margin-top: 10px; }
 .mini-head { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.mini { display: grid; grid-template-columns: repeat(13, 1fr); gap: 1px; background: #0e1c14; border-radius: 4px; overflow: hidden; }
+/* 배율에 따라 gap이 1~2px로 섞여 보이지 않도록 안쪽 경계마다 한쪽에만 선을 긋는다. */
+.mini { --grid-line: #0e1c14; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); background: var(--grid-line); border-radius: 4px; overflow: hidden; }
+.mini > * { border: 0; }
+.mini > :not(:nth-child(13n)) { border-right: 1px solid var(--grid-line); }
+.mini > :nth-child(n+14) { border-top: 1px solid var(--grid-line); }
+#mini { aspect-ratio: 1; grid-template-rows: repeat(13, minmax(0, 1fr)); }
 .mini div {
-  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   font-size: 8.5px; color: rgba(255,255,255,0.8); background: #22382b; cursor: default;
 }
 .mini .fold { background: #22382b; color: rgba(255,255,255,0.35); }
@@ -257,7 +261,7 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .mini .other { background: #3d4f45; }
 .mini .mix { background: repeating-linear-gradient(45deg, var(--a-raise), var(--a-raise) 3px, var(--a-jam) 3px, var(--a-jam) 6px); }
 .mini .unknown { background: repeating-linear-gradient(45deg, #1a2a20, #1a2a20 2px, #2a3a30 2px, #2a3a30 4px); }
-.mini .me { outline: 2px solid #fff; outline-offset: -2px; font-weight: 800; color: #fff; z-index: 1; }
+.mini .me { box-shadow: inset 0 0 0 2px #fff; font-weight: 800; color: #fff; z-index: 1; }
 .mini-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 11px; color: #c8dcd0; }
 .mini-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
 
