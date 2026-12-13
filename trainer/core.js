@@ -69,6 +69,7 @@
 
   // A whole chart is one scored attempt, separate from single-hand stages.
   const CHART_QUIZ = { id: "openChart", name: "오픈 레인지 그리기" };
+  const OPEN_POSITIONS = POS_ORDER.slice(0, 7);
   const SCORE_TYPES = [...STAGES, CHART_QUIZ];
   const STACK_BANDS = [[10, 19], [20, 39], [40, 100]];
 
@@ -78,13 +79,15 @@
       (stack < s.stack[1] || stack === 100 && s.stack[1] === 100));
   }
 
-  function drawOpeningChart(db, mode, previousHero = null, rnd = Math.random) {
+  function drawOpeningChart(db, mode, previousHero = null, rnd = Math.random, positions = OPEN_POSITIONS) {
     const pick = items => items[Math.floor(rnd() * items.length)];
     const band = mode === "all" ? pick(STACK_BANDS) : STACK_BANDS.find(([lo, hi]) => mode === lo + "-" + hi);
     const stack = band ? band[0] + Math.floor(rnd() * (band[1] - band[0] + 1)) : Number(mode);
     if (!Number.isInteger(stack) || stack < 10 || stack > 100) throw new Error("Invalid opening stack");
-    const spots = openingSpotsAt(db, stack).filter(s => s.hero !== previousHero);
-    return { spot: pick(spots), stack, stageId: CHART_QUIZ.id, step: "chart" };
+    const spots = openingSpotsAt(db, stack).filter(s => positions.includes(s.hero));
+    if (!spots.length) throw new Error("No matching opening position");
+    const pool = spots.length === 1 ? spots : spots.filter(s => s.hero !== previousHero);
+    return { spot: pick(pool), stack, stageId: CHART_QUIZ.id, step: "chart" };
   }
 
   function isOpeningHand(rule, includeJam) {
@@ -513,7 +516,7 @@
   }
 
   const api = {
-    POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES, SCORE_TYPES, CHART_QUIZ, STACK_BANDS,
+    POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES, SCORE_TYPES, CHART_QUIZ, STACK_BANDS, OPEN_POSITIONS,
     drawOpeningChart, gradeOpeningChart, openingTargets,
     newProgress, restoreProgress, stageStats, resetScores, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
     pickSpotFacing, tableOrder, heroIP, raiseSize,

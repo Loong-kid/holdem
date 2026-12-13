@@ -18,6 +18,36 @@
   stack.value = prog.settings.drawStack || "all";
   scope.value = prog.settings.drawScope || "raise";
 
+  const positions = Core.OPEN_POSITIONS;
+  const saved = prog.settings.drawPositions;
+  const chosen = new Set(positions.filter(pos => Array.isArray(saved) && saved.includes(pos)));
+  const picker = $("draw-positions");
+  function updatePositions() {
+    // Empty selection represents "all", so a single click can isolate one seat.
+    if (chosen.size === positions.length) chosen.clear();
+    for (const button of picker.children) {
+      const pos = button.dataset.pos;
+      button.setAttribute("aria-pressed", String(pos === "all" ? !chosen.size : chosen.has(pos)));
+    }
+    const [first] = chosen;
+    $("draw-position-status").textContent = chosen.size === 0 ? "전체 섞기"
+      : chosen.size === 1 ? Core.POS_LABEL[first] + " 고정" : chosen.size + "개 섞기";
+  }
+  for (const pos of ["all", ...positions]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.pos = pos;
+    button.textContent = pos === "all" ? "전체" : Core.POS_LABEL[pos];
+    button.onclick = () => {
+      if (pos === "all") chosen.clear();
+      else if (chosen.has(pos)) chosen.delete(pos);
+      else chosen.add(pos);
+      updatePositions();
+    };
+    picker.append(button);
+  }
+  updatePositions();
+
   function updateSelection() {
     let combos = 0;
     for (const hand of selected) combos += Ranges.comboCount(hand);
@@ -118,7 +148,7 @@
     toggleTargets.setAttribute("aria-expanded", String(show));
     toggleTargets.textContent = show ? "정답 콤보 가리기" : "정답 콤보 보기";
     const targets = show ? Core.openingTargets(DB, question.stack, scope.value === "all") : null;
-    $("draw-seats").replaceChildren(...Core.POS_ORDER.slice(0, 7).map(pos => {
+    $("draw-seats").replaceChildren(...positions.map(pos => {
       const seat = document.createElement("span");
       seat.textContent = Core.POS_LABEL[pos];
       if (pos === question.spot.hero) seat.setAttribute("aria-current", "true");
@@ -133,7 +163,7 @@
   toggleTargets.onclick = () => showTargets(toggleTargets.getAttribute("aria-expanded") !== "true");
 
   function nextChart() {
-    question = Core.drawOpeningChart(DB, stack.value, question?.spot.hero);
+    question = Core.drawOpeningChart(DB, stack.value, question?.spot.hero, Math.random, prog.settings.drawPositions);
     const hero = question.spot.hero;
     stroke = null;
     graded = false;
@@ -169,10 +199,11 @@
 
   $("draw-form").onsubmit = e => {
     e.preventDefault();
-    q = pendingFollow = null;
+    question = q = pendingFollow = null;
     stageId = Core.CHART_QUIZ.id;
     prog.settings.drawStack = stack.value;
     prog.settings.drawScope = scope.value;
+    prog.settings.drawPositions = positions.filter(pos => !chosen.size || chosen.has(pos));
     saveProgress();
     $("stage-label").textContent = Core.CHART_QUIZ.name;
     document.body.classList.add("drawing");

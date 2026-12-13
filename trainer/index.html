@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>레인지 트레이너</title>
-  <link rel="stylesheet" href="style.css?v=859bb69981c4">
+  <link rel="stylesheet" href="style.css?v=4c938d1e8f87">
 </head>
 <body>
 
@@ -22,8 +22,15 @@
         <span class="stage-name" id="draw-title">오픈 레인지 그리기</span>
         <span class="stage-prog" id="draw-stats"></span>
       </div>
-      <p class="stage-desc">UTG부터 BTN까지 무작위로 자리를 받아 오픈할 핸드를 칠해 보세요.</p>
+      <p class="stage-desc">한 자리를 고정하거나 여러 자리를 골라 섞어 풀 수 있어요.</p>
       <form id="draw-form">
+        <div class="draw-position-field">
+          <div class="draw-position-label">
+            <span id="draw-position-title">연습 포지션</span>
+            <span id="draw-position-status" role="status"></span>
+          </div>
+          <div id="draw-positions" role="group" aria-labelledby="draw-position-title"></div>
+        </div>
         <label class="field">유효스택<select id="draw-stack"></select></label>
         <label class="field">선택할 핸드<select id="draw-scope">
           <option value="raise">일반 레이즈만</option>
@@ -171,13 +178,13 @@
 
 <footer class="action-bar" id="actions"></footer>
 
-<script src="lib/ranges.js?v=859bb69981c4"></script>
-<script src="data/ranges.js?v=859bb69981c4"></script>
-<script src="data/equity.js?v=859bb69981c4"></script>
-<script src="ev.js?v=859bb69981c4"></script>
-<script src="core.js?v=859bb69981c4"></script>
-<script src="app.js?v=859bb69981c4"></script>
-<script src="library.js?v=859bb69981c4"></script>
-<script src="chart-quiz.js?v=859bb69981c4"></script>
+<script src="lib/ranges.js?v=4c938d1e8f87"></script>
+<script src="data/ranges.js?v=4c938d1e8f87"></script>
+<script src="data/equity.js?v=4c938d1e8f87"></script>
+<script src="ev.js?v=4c938d1e8f87"></script>
+<script src="core.js?v=4c938d1e8f87"></script>
+<script src="app.js?v=4c938d1e8f87"></script>
+<script src="library.js?v=4c938d1e8f87"></script>
+<script src="chart-quiz.js?v=4c938d1e8f87"></script>
 </body>
 </html>

@@ -18,6 +18,7 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL)
         page.evaluate("prog.settings.sound=false")
+        assert page.locator('#draw-positions [aria-pressed=true]').inner_text() == '전체'
         assert page.locator('#draw-stack').input_value() == 'all'
         page.select_option('#draw-stack', '48')
         page.click('#draw-start')
@@ -136,10 +137,46 @@ with sync_playwright() as p:
         page.click('#draw-start')
         assert '전체 섞기' in page.locator('#draw-mode').inner_text()
         page.click('#home-btn')
+        def choose(pos):
+            button = page.locator(f'#draw-positions [data-pos="{pos}"]')
+            button.tap() if mobile else button.click()
+        choose('BTN')
+        assert page.locator('#draw-position-status').inner_text() == 'BTN 고정'
+        page.select_option('#draw-stack','100')
+        page.click('#draw-start')
+        assert page.locator('#draw-hero').inner_text() == 'BTN'
+        cell('AA').click()
+        page.click('#draw-submit')
+        page.click('#draw-next')
+        assert page.locator('#draw-hero').inner_text() == 'BTN'
+        assert page.locator('#draw-bb').inner_text() == '유효 100bb'
+        page.click('#home-btn')
+        page.reload()
+        assert page.locator('#draw-positions [aria-pressed=true]').inner_text() == 'BTN'
+        choose('CO')
+        assert page.locator('#draw-position-status').inner_text() == '2개 섞기'
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.screenshot(path=str(OUT / f"draw-positions-{width}.png"))
+        page.select_option('#draw-stack','20-39')
+        page.click('#draw-start')
+        first = page.locator('#draw-hero').inner_text()
+        toggle_hint()
+        assert targets.count() == 7
+        cell('AA').click()
+        page.click('#draw-submit')
+        page.click('#draw-next')
+        assert {first,page.locator('#draw-hero').inner_text()} == {'CO','BTN'}
+        assert targets.count() == 0
+        page.click('#home-btn')
+        choose('all')
+        choose('UTG1')
+        assert page.locator('#draw-position-status').inner_text() == 'UTG+1 고정'
+        choose('UTG1')
+        assert page.locator('#draw-positions [aria-pressed=true]').inner_text() == '전체'
         page.locator('[data-stage=open] .chip').first.click()
         assert page.locator('#actions').is_visible() and page.locator('#play-library-open').is_visible()
         assert not page.locator('#draw-play').is_visible()
         assert not errors, errors
-        print(f"PASS {width}px: show/hide position counts, paint/erase, combo errors, fixed/all, jam, reset, reload and exit")
+        print(f"PASS {width}px: single/multiple/all seats, saved filter, hints, paint/erase, grading, reset and exit")
         page.close()
     browser.close()

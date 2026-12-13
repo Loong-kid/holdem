@@ -18,6 +18,7 @@ for (let stack=10; stack<=100; stack++) {
     heroes.add(spot.hero);
     seen.add(spot.id);
     assert.notEqual(C.drawOpeningChart(db,stack,spot.hero,()=>0).spot.hero,spot.hero);
+    assert.equal(C.drawOpeningChart(db,stack,spot.hero,()=>0,[spot.hero]).spot.id,spot.id);
     const resolve = hand => R.resolve(spot,hand,{stack});
     const totals = R.countCombos(resolve);
     assert.equal(totals.unknown,0);
@@ -34,6 +35,16 @@ for (let stack=10; stack<=100; stack++) {
   assert.deepEqual(heroes,new Set(C.POS_ORDER.slice(0,7)));
 }
 assert.equal(seen.size,21);
+for (const mode of ["all","10-19","20-39","40-100",10,20,40,100]) {
+  for (const hero of ["CO","BTN"]) {
+    const other = hero === "CO" ? "BTN" : "CO";
+    assert.equal(C.drawOpeningChart(db,mode,hero,()=>.9,["CO","BTN"]).spot.hero,other);
+  }
+  const positions = ["UTG1","HJ","BTN"];
+  const drawn = [0,.5,.999].map(n => C.drawOpeningChart(db,mode,null,()=>n,positions).spot.hero);
+  assert.deepEqual(new Set(drawn),new Set(positions));
+}
+assert.throws(()=>C.drawOpeningChart(db,48,null,()=>0,["BB"]));
 for (const [i,[lo,hi]] of C.STACK_BANDS.entries()) {
   for(const [rnd,expected] of [[0,lo],[.99999,hi]]) {
     assert.equal(C.drawOpeningChart(db,lo+"-"+hi,null,()=>rnd).stack,expected);
