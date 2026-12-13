@@ -542,10 +542,16 @@ function renderThreeBets(groups, total, selectedHand) {
   return panel;
 }
 
-function renderComboSummary(container, rules, {step, spot, choices, hand, stack}, weights = null) {
-  const summary = Ranges.countCombos(h => rules.get(h), h => weights ? weights.get(h) || 0 : 1);
+function renderComboSummary(container, rules, {step, spot, choices, hand, stack, groups}, weights = null) {
+  const summary = Ranges.countCombos(h => {
+    const rule = rules.get(h), group = groups?.get(h);
+    if (!group || group === "raise") return rule;
+    const {raise, ...other} = rule.act;
+    return {act: {...other, [group]: raise}};
+  }, h => weights ? weights.get(h) || 0 : 1);
   const kind = spot.kind;
   const format = (n) => n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const denominator = groups ? summary.total : 1326;
   const available = new Set([...(choices || []), ...Object.keys(summary.actions)]);
   const list = document.createElement("dl");
   list.className = "combo-list";
@@ -555,16 +561,19 @@ function renderComboSummary(container, rules, {step, spot, choices, hand, stack}
     const value = document.createElement("dd");
     const number = document.createElement("strong"); number.textContent = format(count);
     const unit = document.createElement("span"); unit.textContent = "콤보";
-    const percent = document.createElement("small"); percent.textContent = `${(count / 1326 * 100).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}%`;
+    const percent = document.createElement("small"); percent.textContent = `${(count / denominator * 100).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}%`;
     value.append(number, unit, percent); row.append(title, value); list.append(row);
   }
-  for (const action of ["call", "raise", "jam", "limp", "check", "fold", "other"]) {
-    if (available.has(action)) item(action, Core.actName(action, step, kind), summary.actions[action] || 0);
+  const labels = {value4: "밸류 4벳", bluff4: "블러프 4벳"};
+  if (groups?.size) labels.raise = "4벳 · 미분류";
+  for (const action of ["call", "value4", "bluff4", "raise", "jam", "limp", "check", "fold", "other"]) {
+    if (available.has(action)) item(action, labels[action] || Core.actName(action, step, kind), summary.actions[action] || 0);
   }
   if (summary.unknown > 0) item("unknown", "기록 없음", summary.unknown);
   const note = document.createElement("p"); note.className = "combo-note";
   note.textContent = "전체 1,326콤보 기준 · 차트의 혼합 비율 반영 · 카드 제거 전";
-  if (step !== "first") note.textContent += " · 선행 액션 비율 반영";
+  if (groups) note.textContent = "비율은 선행 액션 범위 기준 · 혼합 빈도 반영 · 카드 제거 전";
+  else if (step !== "first") note.textContent += " · 선행 액션 비율 반영";
   if (available.has("raise") && available.has("jam")) note.textContent += " · 올인은 별도 집계";
   const keepOpen = container.id === "library-combos" && container.querySelector("details[open]");
   container.replaceChildren(list, note);

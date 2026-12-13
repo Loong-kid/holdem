@@ -114,6 +114,20 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .context-note { font-size: 12px; color: #ffcf7a; line-height: 1.65; margin-top: 8px; }
 .library-controls { display: flex; gap: 12px; }
 .library-controls .field { flex: 1; min-width: 0; }
+#library-paths { display: flex; gap: 6px; flex-wrap: wrap; }
+#library-paths .chip { padding: 8px 10px; font-size: 12px; }
+#library-paths [aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+#library-follow { margin-top: 10px; }
+#library-follow .check-row { font-size: 12px; margin: 8px 0; }
+#library-follow .hint, #library-key { margin: 6px 0; line-height: 1.5; }
+#library-grid button.none { color: #5b7464; }
+#library-grid button.inferred { outline: 1px dashed #fff; outline-offset: -3px; }
+#library-grid button.value4 { color: var(--ink); }
+#library-grid button.me { color: white; text-shadow: 0 1px 3px #111; }
+#library-follow:not(.hidden) ~ #library-grid button.unknown { opacity: 1; color: #b4c6bb; background: repeating-linear-gradient(135deg,#33483d 0 3px,#283b31 3px 6px); }
+#library-follow:not(.hidden) ~ #library-combos [data-action="fold"] dt::before { background: #923d42; }
+.combo-item[data-action="value4"] dt::before { background: #e0ad46; }
+.combo-item[data-action="bluff4"] dt::before { background: #8858ba; }
 #library-grid { width: 100%; margin-top: 12px; }
 #library-grid button { min-width: 0; padding: 5px 0; font-family: inherit; font-size: 11px; color: #fff; cursor: pointer; border-radius: 0; }
 #library-grid button.unknown { opacity: 0.35; }

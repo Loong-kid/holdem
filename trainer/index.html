@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>레인지 트레이너</title>
-  <link rel="stylesheet" href="style.css?v=4c938d1e8f87">
+  <link rel="stylesheet" href="style.css?v=8dc6cb22461b">
 </head>
 <body>
 
@@ -92,9 +92,17 @@
       <label class="field">상대 오픈 크기 <select id="library-size"></select></label>
     </div>
     <p class="hint">차트·유효스택 선택란 위에서 휠 ↑ 이전 · ↓ 다음</p>
+    <div id="library-paths" role="group" aria-label="대응 상황"></div>
+    <div id="library-follow" class="hidden">
+      <label class="field hidden" id="library-ratio-field"><span id="library-ratio-label"></span>
+        <select id="library-ratio"></select>
+      </label>
+      <label class="check-row"><input type="checkbox" id="library-infer"> 퀴즈의 맥락 추론도 포함</label>
+      <p class="hint" id="library-follow-note"></p>
+    </div>
     <div class="combo-summary" id="library-combos" role="group" aria-label="차트 액션별 콤보 수"></div>
     <div class="mini" id="library-grid"></div>
-    <p class="hint">칸을 누르면 원본 범례와 대응 계획을 볼 수 있어요. 줄무늬는 혼합 전략, 어두운 빈 칸은 현재 조건에 기록 없음.</p>
+    <p class="hint" id="library-key"></p>
     <div id="library-detail" class="why" aria-live="polite"></div>
   </div>
 </div>
@@ -178,13 +186,13 @@
 
 <footer class="action-bar" id="actions"></footer>
 
-<script src="lib/ranges.js?v=4c938d1e8f87"></script>
-<script src="data/ranges.js?v=4c938d1e8f87"></script>
-<script src="data/equity.js?v=4c938d1e8f87"></script>
-<script src="ev.js?v=4c938d1e8f87"></script>
-<script src="core.js?v=4c938d1e8f87"></script>
-<script src="app.js?v=4c938d1e8f87"></script>
-<script src="library.js?v=4c938d1e8f87"></script>
-<script src="chart-quiz.js?v=4c938d1e8f87"></script>
+<script src="lib/ranges.js?v=8dc6cb22461b"></script>
+<script src="data/ranges.js?v=8dc6cb22461b"></script>
+<script src="data/equity.js?v=8dc6cb22461b"></script>
+<script src="ev.js?v=8dc6cb22461b"></script>
+<script src="core.js?v=8dc6cb22461b"></script>
+<script src="app.js?v=8dc6cb22461b"></script>
+<script src="library.js?v=8dc6cb22461b"></script>
+<script src="chart-quiz.js?v=8dc6cb22461b"></script>
 </body>
 </html>

@@ -457,6 +457,75 @@
     return gained;
   }
 
+  // Library branches share the existing condition resolver and chart frequencies.
+  function libraryPaths(spot, initial) {
+    const paths = [];
+    const vsOpen = spot.kind === "vs_open" || spot.kind === "rejam";
+    for (const after of ["raise", "limp"]) {
+      const limp = after === "limp";
+      const step = limp ? "vsiso" : vsOpen ? "vs4bet" : "vs3bet";
+      const bet = limp ? "레이즈" : vsOpen ? "4벳" : "3벳";
+      const prefix = limp ? "림프 후 " : spot.kind === "open" && spot.choices.includes("limp") ? "오픈 후 " : "";
+      for (const situation of ["vs_raise", "vs_jam"]) {
+        const branches = [];
+        for (const first of initial.values()) {
+          if (!(first?.act[after] > 0)) continue;
+          for (const r of first.then?.[situation] || []) {
+            if (r.act && (!r.when?.after || r.when.after === after)) branches.push(r);
+          }
+        }
+        if (!branches.length) continue;
+        const positions = branches.some(r => r.when?.pos)
+          ? (spot.hero === "BTN" ? ["ip"] : ["ip", "oop"]) : [null];
+        for (const pos of positions) {
+          const name = situation === "vs_jam" ? "올인" : bet;
+          const hasSize = branches.some(r => r.when?.size && (!r.when.pos || r.when.pos === pos));
+          paths.push({after, situation, step, pos, hasSize,
+            id: [after, situation, pos].filter(Boolean).join("-"),
+            label: prefix + name + " 대응" + (pos ? " " + pos.toUpperCase() : "")});
+        }
+        if (branches.some(r => r.then?.vs_jam?.length)) {
+          paths.push({after, situation, step, id: "after-four-bet", nested: true, label: "내 4벳 후 올인 대응"});
+        }
+      }
+    }
+    return paths;
+  }
+
+  function libraryResponse(spot, initial, path, {stack, size, infer}) {
+    const {after, situation, pos, step, nested} = path;
+    const rules = new Map(), weights = new Map(), inferred = new Set();
+    const groups = new Map();
+    let total = 0;
+    for (const [hand, first] of initial) {
+      let weight = first?.act[after] || 0;
+      if (!weight) continue;
+      // BB vs CO states the initial value raise at 25bb+, but not the response.
+      const label = spot.legend[spot.grid[hand]]?.label || "";
+      if (!infer && first.src === "inferred" && label !== "3B Value 25bb+ / Jam <25bb") continue;
+      let rule = R.followup(spot, hand, first, situation, {stack, size, pos, after});
+      // Only the raise branch specifies a call against a shove.
+      if (label === "Raise Call Jam / Limp 3B Value" && after === "limp" && situation === "vs_jam") rule = null;
+      let assumed = first.src === "inferred" || rule?.src === "inferred";
+      if (nested) {
+        weight *= rule?.act.raise || 0;
+        if (!weight || (!infer && assumed)) continue;
+        rule = R.followup(spot, hand, rule, "vs_jam", {stack, after:"raise"});
+        assumed ||= rule?.src === "inferred";
+      }
+      weights.set(hand, weight);
+      total += R.comboCount(hand) * weight;
+      if (assumed && !infer) rule = null;
+      if (assumed && rule) inferred.add(hand);
+      rules.set(hand, rule);
+      if (step === "vs3bet" && rule?.act.raise) {
+        const key = assumed ? "raise" : /bluff/i.test(label) ? "bluff4" : /value/i.test(label) ? "value4" : "raise";
+        groups.set(hand, key);
+      }
+    }
+    return {rules, weights, groups, inferred, total};
+  }
+
   // ---------- 설명 문장 ----------
   // 같은 raise 라도 상황마다 이름이 다르다: 오픈 레이즈 / 3벳 / 4벳 / 5벳
   function actName(a, step, kind) {
@@ -520,7 +589,7 @@
     drawOpeningChart, gradeOpeningChart, openingTargets,
     newProgress, restoreProgress, stageStats, resetScores, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
     pickSpotFacing, tableOrder, heroIP, raiseSize,
-    grade, record, actName, actText, explain,
+    grade, record, actName, actText, explain, libraryPaths, libraryResponse,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Core = api;
