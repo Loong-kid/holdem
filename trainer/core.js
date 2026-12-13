@@ -70,12 +70,44 @@
   // ---------- 진행 기록 ----------
   function newProgress() {
     return {
-      v: 1, score: 0, streak: 0, bestStreak: 0, answered: 0, correct: 0,
-      stages: {},        // stageId -> {n, ok}
+      v: 1, scoreVersion: 2, legacyScore: 0, score: 0, streak: 0, bestStreak: 0, answered: 0, correct: 0,
+      stages: {},        // stageId -> {n, ok, score, streak, bestStreak}
       spots: {},         // spotId -> {n, ok}
       review: [],        // 틀린 문제 복습 {spot, hand, stack, box, due}
       settings: { ante: "bb", sound: true },
     };
+  }
+
+  function stageStats(prog, stageId) {
+    return { n: 0, ok: 0, score: 0, streak: 0, bestStreak: 0, ...prog.stages[stageId] };
+  }
+
+  function totalScore(prog) {
+    return (prog.legacyScore || 0) + Object.values(prog.stages).reduce((sum, s) => sum + (s.score || 0), 0);
+  }
+
+  function restoreProgress(saved) {
+    if (!saved || saved.v !== 1) return newProgress();
+    const prog = { ...newProgress(), ...saved, stages: {}, settings: { ...newProgress().settings, ...saved.settings } };
+    const legacy = saved.scoreVersion !== 2;
+    prog.scoreVersion = 2;
+    prog.legacyScore = legacy ? saved.score || 0 : saved.legacyScore || 0;
+    for (const [id, stat] of Object.entries(saved.stages || {})) {
+      prog.stages[id] = { n: 0, ok: 0, score: 0, streak: 0, bestStreak: 0, ...stat };
+      if (legacy) Object.assign(prog.stages[id], { score: 0, streak: 0, bestStreak: 0 });
+    }
+    prog.score = totalScore(prog);
+    return prog;
+  }
+
+  // Score resets leave mastery, review scheduling, unlocks and settings intact.
+  function resetScores(prog, stageId = null) {
+    if (stageId !== null && !STAGES.some(s => s.id === stageId)) throw new Error("Unknown stage");
+    if (prog.scoreVersion !== 2) Object.assign(prog, restoreProgress(prog));
+    const ids = stageId === null ? Object.keys(prog.stages) : [stageId];
+    for (const id of ids) prog.stages[id] = { ...stageStats(prog, id), score: 0, streak: 0, bestStreak: 0 };
+    if (stageId === null) { prog.legacyScore = 0; prog.streak = 0; prog.bestStreak = 0; }
+    prog.score = totalScore(prog);
   }
 
   function stageSpots(db, stageId, filter = "all") {
@@ -324,14 +356,20 @@
   const REVIEW_GAPS = [3, 8, 20, 50];   // 맞힐 때마다 복습 간격(문제 수)을 늘린다
 
   function record(prog, q, g) {
+    if (prog.scoreVersion !== 2) Object.assign(prog, restoreProgress(prog));
     const ok = g.verdict !== "wrong";
     prog.answered += 1;
     if (ok) prog.correct += 1;
     prog.streak = ok ? prog.streak + 1 : 0;
     prog.bestStreak = Math.max(prog.bestStreak, prog.streak);
-    const mult = 1 + Math.min(prog.streak, 20) * 0.05;       // 연속 정답 배율 최대 x2
+    const stage = stageStats(prog, q.stageId);
+    stage.streak = ok ? stage.streak + 1 : 0;
+    stage.bestStreak = Math.max(stage.bestStreak, stage.streak);
+    const mult = 1 + Math.min(stage.streak, 20) * 0.05;       // 유형별 연속 정답 배율 최대 x2
     const gained = g.pts > 0 ? Math.round(g.pts * mult) : g.pts;
-    prog.score = Math.max(0, prog.score + gained);
+    stage.score = Math.max(0, stage.score + gained);
+    prog.stages[q.stageId] = stage;
+    prog.score = totalScore(prog);
     for (const [bag, key] of [[prog.stages, q.stageId], [prog.spots, q.spot.id]]) {
       bag[key] = bag[key] || { n: 0, ok: 0 };
       bag[key].n += 1;
@@ -414,7 +452,7 @@
 
   const api = {
     POS_ORDER, POS_LABEL, ACT_KO, RANKS, STAGES,
-    newProgress, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
+    newProgress, restoreProgress, stageStats, resetScores, stageSpots, isUnlocked, sampleStacks, board, makeQuestion, makeFollowup, pickFacing,
     pickSpotFacing, tableOrder, heroIP, raiseSize,
     grade, record, actName, actText, explain,
   };

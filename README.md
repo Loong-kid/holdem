@@ -110,6 +110,10 @@ static/          index.html / style.css / app.js (포커 테이블 UI)
 
 전체 차트와 문제 해설 차트 아래에는 액션별 콤보 수와 전체 1,326콤보 대비 비율을 표시한다. 페어 6·수딧 4·오프수트 12콤보에 차트의 혼합 빈도를 곱하며 스택/오픈 크기를 바꾸면 다시 계산한다. 후속 대응은 선행 액션 빈도도 반영한다. 올인은 일반 레이즈/3벳과 별도이며 기록 없는 조건은 별도로 집계한다. 카드 제거는 적용하지 않는다. 계산 검증: `node tests/trainer_combos.cjs`.
 
+점수·연속 정답·배율은 8개 유형별로 독립 계산하며, 플레이 상단은 선택한 유형의 점수·연속·정확도를 보여준다. 홈에는 유형별 점수와 전체 합계를 표시한다. 후속 대응은 출제한 부모 유형에 누적한다. 기존 통합 점수는 유형별로 역산할 수 없어 `legacyScore`로 따로 보존하며 유형별 점수는 업데이트 이후부터 누적한다. 기존 학습 횟수·정확도·복습·해금·설정과 `rangeTrainer.v1` 저장 키는 유지한다(`scoreVersion: 2`로 중복 이관 방지).
+
+홈의 **점수 초기화**에서 전체/유형을 선택하거나 플레이 중 **점수 초기화**로 현재 유형만 초기화할 수 있다. 점수·연속 기록만 지우고 학습/해금은 보존한다. 설정의 **학습 기록 전체 초기화**는 기존처럼 학습 기록/해금도 초기화하며 설정은 유지한다. 어느 초기화도 다른 브라우저의 기록을 변경하지 않는다. 검증: `node tests/trainer_scores.cjs`, `uv run --group test python tests/trainer_scores_browser.py [트레이너URL]`(격리된 브라우저 저장소만 사용).
+
 검증: `python -m unittest discover -s tests -p "test_*.py"`; Playwright가 설치된 Python으로 `python tests/trainer_browser.py`(Chrome, 데스크톱/폰). 테스트 서버용 Python은 `SERVER_PYTHON`으로 지정 가능하며 기본은 `.venv/Scripts/python.exe`이다.
 
 ## Render 배포

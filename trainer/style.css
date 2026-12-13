@@ -68,7 +68,7 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .subtitle { margin: 0 0 18px; text-align: center; color: var(--muted); font-size: 14px; }
 .hint { font-size: 12px; color: #88a596; }
 
-.home-stats { display: flex; justify-content: center; gap: 22px; margin-bottom: 18px; font-size: 13px; color: #c8dcd0; }
+.home-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; margin-bottom: 18px; font-size: 13px; color: #c8dcd0; }
 .home-stats b { display: block; color: var(--gold); font-size: 20px; text-align: center; }
 
 .stage {
@@ -88,6 +88,12 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .chip:hover { background: #244232; }
 .chip:disabled { cursor: not-allowed; color: #6d8577; }
 .lock-note { font-size: 12px; color: #ffcf7a; }
+
+.stage-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; }
+.stage-score b { color: var(--gold); font-size: 19px; font-variant-numeric: tabular-nums; }
+.stage-score span { color: var(--muted); font-size: 11px; }
+.score-reset-section { margin: 18px 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.score-reset-section h3 { margin: 0 0 12px; font-size: 16px; color: var(--gold); }
 
 /* 스팟별 숙련도 지도 */
 .mastery { margin-top: 6px; overflow-x: auto; }
@@ -124,7 +130,7 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
   padding: 8px 16px; background: #0e1c14; border-bottom: 1px solid #2c4a38; font-size: 14px;
   flex-wrap: wrap;
 }
-.tb-left { display: flex; align-items: center; gap: 12px; }
+.tb-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
 .tb-stats { display: flex; gap: 18px; color: #c8dcd0; }
 .tb-stats b { color: var(--gold); font-size: 16px; }
 .tb-stats b.bump { animation: bump 0.35s ease; }

@@ -11,7 +11,7 @@ if (/^https?:$/.test(location.protocol) && location.pathname.startsWith("/traine
 function loadProgress() {
   try {
     const p = JSON.parse(localStorage.getItem(KEY));
-    if (p && p.v === 1) return { ...Core.newProgress(), ...p, settings: { ...Core.newProgress().settings, ...p.settings } };
+    if (p && p.v === 1) return Core.restoreProgress(p);
   } catch (e) { /* 저장소를 못 쓰는 환경이면 새로 시작 */ }
   return Core.newProgress();
 }
@@ -102,21 +102,25 @@ function renderHome() {
   $("home").classList.remove("hidden");
   const acc = prog.answered ? Math.round((100 * prog.correct) / prog.answered) + "%" : "-";
   $("home-stats").innerHTML =
-    `<span><b>${prog.score.toLocaleString()}</b>점수</span><span><b>${prog.answered}</b>푼 문제</span>` +
+    `<span><b>${prog.score.toLocaleString()}</b>전체 점수</span><span><b>${prog.answered}</b>푼 문제</span>` +
     `<span><b>${acc}</b>정확도</span><span><b>${prog.bestStreak}</b>최고 연속</span>` +
     `<span><b>${prog.review.length}</b>복습 대기</span>`;
+  $("legacy-score-note").classList.toggle("hidden", !prog.legacyScore);
+  $("legacy-score-note").textContent = `이전 통합 점수 ${prog.legacyScore.toLocaleString()}점은 별도 보관돼요. 유형별 점수는 업데이트 이후 풀이부터 누적돼요.`;
 
   const list = $("stage-list");
   list.innerHTML = "";
   Core.STAGES.forEach((st) => {
     const open = Core.isUnlocked(prog, st);
-    const s = prog.stages[st.id] || { n: 0, ok: 0 };
+    const s = Core.stageStats(prog, st.id);
     const box = document.createElement("div");
     box.className = "stage" + (open ? "" : " locked");
+    box.dataset.stage = st.id;
     const progTxt = s.n ? `${s.n}문제 · 정확도 ${Math.round((100 * s.ok) / s.n)}%` : "아직 안 풀어봄";
     box.innerHTML =
       `<div class="stage-head"><span class="stage-name">${open ? "" : "🔒 "}${st.name}</span><span class="stage-prog">${progTxt}</span></div>` +
-      `<div class="stage-desc">${st.desc}</div><div class="stage-row"></div>`;
+      `<div class="stage-desc">${st.desc}</div>` +
+      `<div class="stage-score"><b>${s.score.toLocaleString()}점</b><span>최고 연속 ${s.bestStreak}</span></div><div class="stage-row"></div>`;
     const row = box.querySelector(".stage-row");
     if (open) {
       st.filters.forEach(([fid, label]) => {
@@ -210,6 +214,7 @@ function startStage(id, f) {
   const st = Core.STAGES.find((s) => s.id === id);
   const fl = st.filters.find(([x]) => x === f);
   $("stage-label").textContent = st.name + (f !== "all" ? " · " + fl[1] : "");
+  updateTopbar();
   nextQuestion();
 }
 
@@ -573,9 +578,11 @@ function renderMini() {
 }
 
 function updateTopbar(bump) {
-  $("score").textContent = prog.score.toLocaleString();
-  $("streak").textContent = prog.streak;
-  $("acc").textContent = prog.answered ? Math.round((100 * prog.correct) / prog.answered) + "%" : "-";
+  const stats = stageId ? Core.stageStats(prog, stageId) : { score: prog.score, streak: prog.streak, n: prog.answered, ok: prog.correct };
+  $("score-label").textContent = stageId ? "유형 점수" : "전체 점수";
+  $("score").textContent = stats.score.toLocaleString();
+  $("streak").textContent = stats.streak;
+  $("acc").textContent = stats.n ? Math.round((100 * stats.ok) / stats.n) + "%" : "-";
   if (bump) ["score", "streak"].forEach((id) => { const e = $(id); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); });
 }
 
@@ -597,11 +604,27 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- 설정 / 네비게이션 ----------
 $("home-btn").onclick = () => { pendingFollow = null; renderHome(); };
-$("settings-open").onclick = () => {
+function openSettings() {
+  $("score-reset-status").textContent = "";
   $("ante").value = prog.settings.ante;
   $("sound").checked = prog.settings.sound;
+  $("score-reset-scope").replaceChildren(...[["all", "전체 유형 + 이전 통합 점수"], ...Core.STAGES.map(s => [s.id, s.name])].map(([id, label]) => {
+    const option = document.createElement("option"); option.value = id; option.textContent = label; return option;
+  }));
   $("settings").classList.remove("hidden");
-};
+}
+$("settings-open").onclick = openSettings;
+$("score-settings-open").onclick = () => { openSettings(); $("score-reset-scope").focus(); };
+function resetScoreScope(id) {
+  const name = id === "all" ? "전체 유형과 이전 통합 점수" : Core.STAGES.find(s => s.id === id).name;
+  if (!confirm(`${name}의 점수와 연속 기록을 초기화할까요? 정확도·복습 기록·해금 상태는 유지됩니다.`)) return;
+  Core.resetScores(prog, id === "all" ? null : id);
+  saveProgress(); updateTopbar();
+  $("score-reset-status").textContent = `${name}의 점수와 연속 기록을 초기화했어요.`;
+  if (!$("home").classList.contains("hidden")) renderHome();
+}
+$("reset-scores").onclick = () => resetScoreScope($("score-reset-scope").value);
+$("stage-score-reset").onclick = () => { if (stageId) resetScoreScope(stageId); };
 $("settings-close").onclick = () => {
   prog.settings.ante = $("ante").value;
   prog.settings.sound = $("sound").checked;
@@ -610,11 +633,13 @@ $("settings-close").onclick = () => {
   if (q) renderTable();
 };
 $("reset").onclick = () => {
-  if (!confirm("점수·정확도·복습 기록을 모두 지울까요? (설정은 유지)")) return;
+  if (!confirm("점수·정확도·복습 기록을 모두 지우고 해금 상태도 처음으로 되돌릴까요? (설정은 유지)")) return;
   const settings = prog.settings;
   prog = Core.newProgress();
   prog.settings = settings;
   saveProgress();
+  q = null; pendingFollow = null; stageId = null;
+  updateTopbar();
   $("settings").classList.add("hidden");
   renderHome();
 };
