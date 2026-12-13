@@ -72,12 +72,16 @@
     return db;
   }
 
+  function comboCount(hand) {
+    return hand.length === 2 ? 6 : hand[2] === "s" ? 4 : 12;
+  }
+
   // No card removal: each of the 169 classes expands to 6/4/12 real combos.
   // A preceding action can restrict and frequency-weight a follow-up range.
   function countCombos(ruleForHand, weightForHand = () => 1) {
     const result = { actions: {}, unknown: 0, total: 0 };
     for (const hand of HANDS) {
-      const combos = (hand.length === 2 ? 6 : hand[2] === "s" ? 4 : 12) * weightForHand(hand);
+      const combos = comboCount(hand) * weightForHand(hand);
       if (!(combos > 0)) continue;
       result.total += combos;
       const rule = ruleForHand(hand);
@@ -89,7 +93,55 @@
     return result;
   }
 
-  const api = { HANDS, resolve, followup, bestActions, index, countCombos };
+  // Only first-action labels establish intent. A 4-bet call or a 5-bet
+  // (even all-in) doesn't tell us why the original 3-bet was made.
+  function threeBetGroup(label, hand, rules, stack) {
+    const rule = rules.get(hand);
+    // This label explicitly assigns value at 25bb+. Only the continuation
+    // was inferred by the dataset. Other inferred raises stay unclassified.
+    if (rule.src === "inferred" && !(label === "3B Value 25bb+ / Jam <25bb" && stack >= 25))
+      return "unclear";
+    // Two different 3B clauses: the deep-stack one only specifies a call.
+    if (label === "3B Value + Broke / 3B + Call 4B 75bb+" && (stack == null || stack >= 75))
+      return "unclear";
+    const value = /\b3b(?:et)?\s*\/?\s*value\b/i.test(label);
+    const bluff = /\b(?:3b(?:et)?\s*\/?\s*bluff|bluff\s*3b(?:et)?)\b/i.test(label);
+    if (value && bluff) return "unclear";
+    if (value) return "value";
+    if (bluff) return "bluff";
+
+    // A weak 3B/Fold below a nearby pure flat is a candidate only.
+    // Match suitedness, same or one higher top rank, and a better kicker.
+    if (/^3B\s*\/\s*Fold$/i.test(label) && /[2-9][so]$/.test(hand)) {
+      const high = RANKS.indexOf(hand[0]), low = RANKS.indexOf(hand[1]);
+      for (let i = Math.max(0, high - 1); i <= high; i++) {
+        for (let j = i + 1; j < low; j++) {
+          const flat = rules.get(RANKS[i] + RANKS[j] + hand[2]);
+          if (flat?.act.call === 1 && flat.src !== "inferred") return "candidate";
+        }
+      }
+    }
+    return "unclear";
+  }
+
+  // Use the exact rules resolved for the displayed stack and open size.
+  function countThreeBets(spot, rules, stack) {
+    if (spot.kind !== "vs_open") return null;
+    const groups = {};
+    for (const key of ["value", "bluff", "candidate", "unclear"]) {
+      groups[key] = { combos: 0, hands: [] };
+    }
+    for (const [hand, rule] of rules) {
+      if (!(rule?.act.raise > 0)) continue;
+      const label = spot.legend[spot.grid[hand]]?.label || "";
+      const key = threeBetGroup(label, hand, rules, stack);
+      groups[key].combos += comboCount(hand) * rule.act.raise;
+      groups[key].hands.push(hand);
+    }
+    return groups;
+  }
+
+  const api = { HANDS, resolve, followup, bestActions, index, countCombos, countThreeBets };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Ranges = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

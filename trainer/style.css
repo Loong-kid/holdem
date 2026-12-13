@@ -297,6 +297,22 @@ button.small.danger { color: #ff9b9b; border-color: #6a3434; }
 .combo-item dd span, .combo-item small { font-size: 10px; color: var(--muted); }
 .combo-item small { margin-left: auto; }
 .combo-note { margin: 6px 0 0; font-size: 10px; color: var(--muted); line-height: 1.6; }
+.three-bets { margin-top: 7px; padding: 9px 8px 7px; background: var(--panel-dark); border: 1px solid var(--line); border-radius: 6px; }
+.three-bet-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; flex-wrap: wrap; font-size: 12px; }
+.three-bets [data-group="value"] { color: var(--gold); }
+.three-bets [data-group="bluff"] { color: #91d6ff; }
+.three-bets [data-group="candidate"] { color: #c2bafa; }
+.three-bets [data-group="unclear"] { color: #bdcfc3; }
+.three-bets dl { display: flex; margin: 9px 0 6px; text-align: center; }
+.three-bets dl div { flex: 1; min-width: 0; }
+.three-bets dl div + div { border-left: 1px solid var(--line); }
+.three-bets dt { font-size: 11px; letter-spacing: -.04em; }
+.three-bets dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.three-bets small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+.three-bets details { color: #c8dcd0; font-size: 12px; line-height: 1.55; }
+.three-bets summary { cursor: pointer; padding: 4px 0; }
+.three-bets details p { margin: 5px 0; }
+.three-bets details p:last-child { color: var(--muted); font-size: 11px; }
 
 /* ---------- 좁은 화면 (폰) ---------- */
 @media (max-width: 900px) {

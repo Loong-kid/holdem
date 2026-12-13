@@ -484,7 +484,58 @@ function renderEv(g) {
 
 const MINI_COLORS = { fold: "#4a5a50", raise: "#c9952f", jam: "#d4572a", call: "#3b8a5a", limp: "#3b6ea2", check: "#3b6ea2", other: "#3d4f45" };
 
-function renderComboSummary(container, summary, step, kind, choices) {
+const THREE_BET_LABELS = { value: "밸류", bluff: "블러프", candidate: "블러프 후보", unclear: "미분류" };
+
+function renderThreeBets(groups, total, selectedHand) {
+  const panel = document.createElement("section");
+  panel.className = "three-bets";
+  const heading = document.createElement("div");
+  heading.className = "three-bet-heading";
+  heading.textContent = "3벳 구성 · " + total + "콤보";
+  const stats = document.createElement("dl");
+  const details = document.createElement("details");
+  const toggle = document.createElement("summary");
+  toggle.textContent = "핸드 목록과 분류 기준";
+  details.append(toggle);
+  for (const [key, { combos, hands }] of Object.entries(groups)) {
+    if (!combos && (key === "candidate" || key === "unclear")) continue;
+    const label = THREE_BET_LABELS[key];
+    const col = document.createElement("div");
+    col.dataset.group = key;
+    const name = document.createElement("dt");
+    name.textContent = label + (key === "value" || key === "bluff" ? " 명시" : "");
+    const value = document.createElement("dd");
+    value.textContent = String(combos);
+    const share = document.createElement("small");
+    share.textContent = (combos / total * 100).toFixed(1) + "%";
+    col.append(name, value);
+    value.append(share);
+    stats.append(col);
+    if (!combos) continue;
+    if (hands.includes(selectedHand)) {
+      const current = document.createElement("b");
+      current.dataset.group = key;
+      current.textContent = selectedHand + " · " + label;
+      heading.append(current);
+    }
+    const row = document.createElement("p");
+    const title = document.createElement("b");
+    title.textContent = label + " ";
+    row.append(title, hands.join(", "));
+    details.append(row);
+  }
+  const criteria = document.createElement("p");
+  criteria.textContent = "비율은 일반 3벳 중 비중이에요. 밸류와 블러프는 원본에 명시된 경우만 집계해요. 4벳 콜이나 5벳만으로는 의도를 판단하지 않아요.";
+  if (groups.candidate.combos) criteria.textContent += " 블러프 후보는 3B / Fold 중 낮은 카드가 9 이하인 핸드에서 골라요. 같은 수딧 또는 오프수트 중 높은 카드가 같거나 한 단계 높고 키커가 더 좋은 핸드로 100% 콜할 때만 후보로 봐요.";
+  if (groups.unclear.combos) criteria.textContent += " 그 밖에 의도가 불분명하거나 첫 액션을 추론한 경우는 미분류예요.";
+  details.append(criteria);
+  panel.append(heading, stats, details);
+  return panel;
+}
+
+function renderComboSummary(container, rules, {step, spot, choices, hand, stack}, weights = null) {
+  const summary = Ranges.countCombos(h => rules.get(h), h => weights ? weights.get(h) || 0 : 1);
+  const kind = spot.kind;
   const format = (n) => n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   const available = new Set([...(choices || []), ...Object.keys(summary.actions)]);
   const list = document.createElement("dl");
@@ -506,7 +557,14 @@ function renderComboSummary(container, summary, step, kind, choices) {
   note.textContent = "전체 1,326콤보 기준 · 차트의 혼합 비율 반영 · 카드 제거 전";
   if (step !== "first") note.textContent += " · 선행 액션 비율 반영";
   if (available.has("raise") && available.has("jam")) note.textContent += " · 올인은 별도 집계";
+  const keepOpen = container.id === "library-combos" && container.querySelector("details[open]");
   container.replaceChildren(list, note);
+  if (step === "first" && kind === "vs_open" && summary.actions.raise > 0) {
+    const groups = Ranges.countThreeBets(spot, rules, stack);
+    const panel = renderThreeBets(groups, summary.actions.raise, hand);
+    if (keepOpen) panel.querySelector("details").open = true;
+    container.append(panel);
+  }
 }
 
 // 이 상황의 13x13 정답 지도 — 내 핸드 위치를 흰 테두리로
@@ -573,8 +631,7 @@ function renderMini() {
   names.mix = "혼합 (둘 다 정답 · 줄무늬 = 두 행동 색)";
   colors.mix = "repeating-linear-gradient(45deg, #c9952f, #c9952f 2px, #3b8a5a 2px, #3b8a5a 4px)";
   $("mini-legend").innerHTML = [...seen].map((c) => `<span><i style="background:${colors[c]}"></i>${names[c] || c}</span>`).join("");
-  const summary = Ranges.countCombos((h) => comboRules.get(h), (h) => follow ? comboWeights.get(h) || 0 : 1);
-  renderComboSummary($("mini-combos"), summary, q.step, kind, q.choices);
+  renderComboSummary($("mini-combos"), comboRules, q, follow ? comboWeights : null);
 }
 
 function updateTopbar(bump) {
@@ -589,6 +646,7 @@ function updateTopbar(bump) {
 // ---------- 키보드 ----------
 document.addEventListener("keydown", (e) => {
   if (!$("library").classList.contains("hidden")) return;
+  if (e.target.closest?.(".three-bets summary")) return;
   if (!q || !$("home").classList.contains("hidden") || !$("settings").classList.contains("hidden")) return;
   if (answered) {
     if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); nextQuestion(); }

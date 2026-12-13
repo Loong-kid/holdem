@@ -57,11 +57,11 @@ function renderLibrary() {
   if (!spot) return;
   const stack = $("library-stack").value === "" ? null : Number($("library-stack").value);
   const size = $("library-size").value === "" ? null : Number($("library-size").value);
-  const comboSummary = Ranges.countCombos((hand) => Ranges.resolve(spot, hand, { stack, size }));
-  renderComboSummary($("library-combos"), comboSummary, "first", spot.kind, spot.choices);
+  const rules = new Map(Ranges.HANDS.map(hand => [hand, Ranges.resolve(spot, hand, { stack, size })]));
+  renderComboSummary($("library-combos"), rules, {step: "first", spot, choices: spot.choices, hand: libraryHand, stack});
   $("library-grid").replaceChildren(...Ranges.HANDS.map((hand) => {
     const cell = document.createElement("button");
-    const rule = Ranges.resolve(spot, hand, { stack, size });
+    const rule = rules.get(hand);
     const actions = Ranges.bestActions(rule);
     cell.className = (rule ? actions.length > 1 ? "mix" : actions[0] : "unknown") + (hand === libraryHand ? " me" : "");
     cell.textContent = hand;
@@ -73,7 +73,7 @@ function renderLibrary() {
     cell.onclick = () => { libraryHand = hand; renderLibrary(); };
     return cell;
   }));
-  const rule = Ranges.resolve(spot, libraryHand, { stack, size });
+  const rule = rules.get(libraryHand);
   const ex = Core.explain(spot, libraryHand);
   const heading = document.createElement("p");
   heading.textContent = `${libraryHand}: ${rule ? Core.actText(rule.act, "first", spot.kind) : "현재 조건에 기록 없음"}${rule?.src === "inferred" ? " · 맥락 추론" : ""} — 원본: ${ex.label}`;
@@ -133,7 +133,7 @@ document.addEventListener("keydown", (e) => {
   if ($("library").classList.contains("hidden")) return;
   if (e.key === "Escape") { e.preventDefault(); closeLibrary(); }
   if (e.key === "Tab") {
-    const controls = [...$("library").querySelectorAll("button, input, select")].filter((el) => !el.disabled);
+    const controls = [...$("library").querySelectorAll("button, input, select, summary")].filter((el) => !el.disabled);
     if (e.shiftKey && document.activeElement === controls[0]) { e.preventDefault(); controls.at(-1).focus(); }
     else if (!e.shiftKey && document.activeElement === controls.at(-1)) { e.preventDefault(); controls[0].focus(); }
   }
